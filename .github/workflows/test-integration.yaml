@@ -8,6 +8,8 @@ on:
       - "src/lib/firebase.ts"
       - "tests/integration.test.ts"
       - ".github/workflows/test-integration.yaml"
+      - "package.json"
+      - "pnpm-lock.yaml"
   push:
     branches: [main]
     paths:
@@ -15,6 +17,8 @@ on:
       - "src/lib/firebase.ts"
       - "tests/integration.test.ts"
       - ".github/workflows/test-integration.yaml"
+      - "package.json"
+      - "pnpm-lock.yaml"
   workflow_dispatch:
 
 env:

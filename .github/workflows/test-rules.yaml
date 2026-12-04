@@ -7,12 +7,16 @@ on:
       - "database.rules.json"
       - "tests/database.rules.test.ts"
       - ".github/workflows/test-rules.yaml"
+      - "package.json"
+      - "pnpm-lock.yaml"
   push:
     branches: [main]
     paths:
       - "database.rules.json"
       - "tests/database.rules.test.ts"
       - ".github/workflows/test-rules.yaml"
+      - "package.json"
+      - "pnpm-lock.yaml"
   workflow_dispatch:
 
 env:
