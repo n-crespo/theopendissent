@@ -32,7 +32,7 @@
     "firebase": "^12.19.0",
     "framer-motion": "^13.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.0",
+    "react-dom": "^19.3.1",
     "react-helmet-async": "^3.0.0",
     "react-router-dom": "^7.18.4"
   },
