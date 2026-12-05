@@ -29,7 +29,7 @@
     "emulate": "firebase emulators:start --project=the-open-dissent-prod --import=./firebase-data --export-on-exit=./firebase-data"
   },
   "dependencies": {
-    "firebase": "^12.19.0",
+    "firebase": "^13.4.0",
     "framer-motion": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -37,7 +37,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^5.0.2",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
