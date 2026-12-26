@@ -933,7 +933,11 @@ describe("Realtime Database rules", () => {
 
       it.each(scenarios)(
         "denies changing the author name of $label",
-        async ({ path }) => {
+        async ({ path, lookup }) => {
+          // someone else owns the thread, so the identity lock doesn't apply
+          for (const s of scenarios) {
+            if (s.lookup !== lookup) await seedField(`${s.lookup}/uid`, uidOther);
+          }
           await seedField(`${path}/authorDisplay`, "Anon");
           const db = userDb(uidCurrent);
           await assertSucceeds(dbUpdate(db, path, { authorDisplay: "Anon" }));
