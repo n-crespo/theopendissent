@@ -89,6 +89,13 @@ pnpm vitest run tests/share-post.test.ts # run one test file, also assumes backe
     - ALLOWS
       - with profile receipt + ownership receipt + required fields (parentPostId, rootPostId)
 
+  - server timestamps (post/reply/subreply)
+    - DENIES
+      - creating with a client-chosen timestamp (3)
+      - recreating a deleted id with its old timestamp (3)
+    - ALLOWS
+      - recreating a deleted id with the server timestamp (3)
+
 - DELETES
   - ALLOWS
     - deleting post (that doesnt have userId field) with both receipts sent
@@ -109,3 +116,6 @@ pnpm vitest run tests/share-post.test.ts # run one test file, also assumes backe
     - owner edit of postContent and/or editedAt after the edit window (3)
     - removing postContent from existing content (3)
     - edit of content with no numeric timestamp (3)
+    - removing, replacing or adding a timestamp (3)
+    - removing editedAt (3)
+    - removing replyCount (post/reply) (2)

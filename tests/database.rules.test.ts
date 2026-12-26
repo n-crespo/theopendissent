@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import {
   RulesTestEnvironment,
   RulesTestContext,
@@ -426,6 +434,73 @@ describe("Realtime Database rules", () => {
         );
       });
 
+      // clearDatabase doesn't reliably wipe user writes, and all three share an id
+      const removeScenarios = () =>
+        testEnv.withSecurityRulesDisabled((c) =>
+          dbUpdate(
+            dbFromContext(c),
+            "/",
+            Object.fromEntries(
+              scenarios.flatMap((s) =>
+                [s.path, s.profile, s.lookup].map((path) => [path, null]),
+              ),
+            ),
+          ),
+        );
+
+      describe("Server Timestamps", () => {
+        afterEach(removeScenarios);
+
+        it.each(scenarios)(
+          "denies $label creation with a client-chosen timestamp",
+          async ({ path, profile, lookup, lookupData, validData }) => {
+            const db = userDb(uidCurrent);
+            const badTimestamps = [
+              Date.now() + 60 * MINUTE,
+              Date.now() - 60 * MINUTE,
+              "not a number",
+            ];
+            for (const timestamp of badTimestamps) {
+              await assertFails(
+                dbUpdate(db, "/", {
+                  [path]: { ...validData, timestamp },
+                  [profile]: true,
+                  [lookup]: lookupData,
+                }),
+              );
+            }
+          },
+        );
+
+        it.each(scenarios)(
+          "only lets a deleted $label be recreated with the server timestamp",
+          async ({ path, profile, lookup, lookupData, validData }) => {
+            const db = userDb(uidCurrent);
+            const timestamp = Date.now() - 60 * MINUTE;
+            const remove = { [path]: null, [profile]: null, [lookup]: null };
+            const receipts = { [profile]: true, [lookup]: lookupData };
+
+            await testEnv.withSecurityRulesDisabled((c) =>
+              dbUpdate(dbFromContext(c), "/", {
+                [path]: { ...validData, timestamp },
+                ...receipts,
+              }),
+            );
+            await assertSucceeds(dbUpdate(db, "/", remove));
+
+            await assertFails(
+              dbUpdate(db, "/", {
+                [path]: { ...validData, timestamp },
+                ...receipts,
+              }),
+            );
+            await assertSucceeds(
+              dbUpdate(db, "/", { [path]: validData, ...receipts }),
+            );
+          },
+        );
+      });
+
       describe("Post Creation", () => {
         it("allows: all required fields + both receipts (with cleanup)", async () => {
           const s = scenarios[0];
@@ -795,6 +870,66 @@ describe("Realtime Database rules", () => {
           );
           await assertFails(
             dbUpdate(userDb(uidCurrent), path, { postContent: "no ts" }),
+          );
+        },
+      );
+
+      it.each(scenarios)(
+        "denies owner from removing or replacing the timestamp of $label",
+        async ({ path }) => {
+          const db = userDb(uidCurrent);
+
+          for (const age of [MINUTE, 60 * MINUTE]) {
+            await ageContent(path, age);
+            const { timestamp, ...noTime } = (await dbGet(db, path)).val();
+
+            await assertFails(dbSet(db, `${path}/timestamp`, null));
+            await assertFails(dbSet(db, path, noTime));
+            await assertFails(
+              dbUpdate(db, path, { timestamp: { ".sv": "timestamp" } }),
+            );
+          }
+        },
+      );
+
+      it.each(scenarios)(
+        "denies owner from adding a timestamp to $label that has none",
+        async ({ path }) => {
+          await testEnv.withSecurityRulesDisabled((c) =>
+            dbSet(dbFromContext(c), `${path}/timestamp`, null),
+          );
+          await assertFails(
+            dbUpdate(userDb(uidCurrent), path, {
+              timestamp: { ".sv": "timestamp" },
+            }),
+          );
+        },
+      );
+
+      it.each(scenarios)(
+        "denies owner from removing editedAt from $label, but allows re-editing",
+        async ({ path }) => {
+          const db = userDb(uidCurrent);
+          const edit = (postContent: string) =>
+            dbUpdate(db, path, { postContent, editedAt: Date.now() });
+
+          await assertSucceeds(edit("first edit"));
+          await assertFails(dbSet(db, `${path}/editedAt`, null));
+          await assertFails(
+            dbUpdate(db, path, { postContent: "unmarked", editedAt: null }),
+          );
+          await assertSucceeds(edit("second edit"));
+        },
+      );
+
+      it.each(scenarios.slice(0, 2))(
+        "denies owner from removing replyCount from $label",
+        async ({ path }) => {
+          await testEnv.withSecurityRulesDisabled((c) =>
+            dbSet(dbFromContext(c), `${path}/replyCount`, 3),
+          );
+          await assertFails(
+            dbSet(userDb(uidCurrent), `${path}/replyCount`, null),
           );
         },
       );
