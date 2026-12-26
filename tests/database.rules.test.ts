@@ -1,26 +1,12 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from "vitest";
+import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   RulesTestEnvironment,
-  RulesTestContext,
   assertFails,
   assertSucceeds,
-  initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
+import { createTestEnv, dbFromContext } from "./helpers.ts";
 
 // TODO: update rules to enforce thread author privacy lock
-
-const PROJECT_ID = "the-open-dissent-prod";
-const DB_NAME = "the-open-dissent-prod-default-rtdb";
 
 const uidCurrent = "user_current"; // currently logged in user, used as target
 const uidOther = "user_other"; // some other logged in userA
@@ -29,9 +15,6 @@ const replyId = "reply_1";
 const MINUTE = 60 * 1000;
 
 let testEnv: RulesTestEnvironment;
-
-const dbFromContext = (context: RulesTestContext) =>
-  context.database(`http://127.0.0.1:9000?ns=${DB_NAME}`);
 
 const userDb = (uid: string) =>
   dbFromContext(testEnv.authenticatedContext(uid));
@@ -50,19 +33,7 @@ const dbUpdate = (
 
 describe("Realtime Database rules", () => {
   beforeAll(async () => {
-    const rules = readFileSync(
-      resolve(process.cwd(), "database.rules.json"),
-      "utf8",
-    );
-
-    testEnv = await initializeTestEnvironment({
-      projectId: PROJECT_ID,
-      database: {
-        host: "127.0.0.1",
-        port: 9000,
-        rules,
-      },
-    });
+    testEnv = await createTestEnv("demo-rules-test");
   });
 
   beforeEach(async () => {
@@ -127,7 +98,7 @@ describe("Realtime Database rules", () => {
     describe("Allowed", () => {
       const subReplyId = "sub_1";
 
-      beforeAll(async () => {
+      beforeEach(async () => {
         // seed the reply and sub-reply for testing read access
         await testEnv.withSecurityRulesDisabled(async (context) => {
           const db = dbFromContext(context);
@@ -450,23 +421,7 @@ describe("Realtime Database rules", () => {
         );
       });
 
-      // clearDatabase doesn't reliably wipe user writes, and all three share an id
-      const removeScenarios = () =>
-        testEnv.withSecurityRulesDisabled((c) =>
-          dbUpdate(
-            dbFromContext(c),
-            "/",
-            Object.fromEntries(
-              scenarios.flatMap((s) =>
-                [s.path, s.profile, s.lookup].map((path) => [path, null]),
-              ),
-            ),
-          ),
-        );
-
       describe("Server Timestamps", () => {
-        afterEach(removeScenarios);
-
         it.each(scenarios)(
           "denies $label creation with a client-chosen timestamp",
           async ({ path, profile, lookup, lookupData, validData }) => {
@@ -518,8 +473,6 @@ describe("Realtime Database rules", () => {
       });
 
       describe("Ownership", () => {
-        afterEach(removeScenarios);
-
         const seed = (values: Record<string, unknown>) =>
           testEnv.withSecurityRulesDisabled((c) =>
             dbUpdate(dbFromContext(c), "/", values),
@@ -1140,7 +1093,6 @@ describe("Realtime Database rules", () => {
 
   describe("Identity lock", () => {
     const uidThird = "user_third";
-    // clearDatabase doesn't reliably wipe user writes, so never reuse an id
     let seq = 0;
 
     beforeEach(async () => {
