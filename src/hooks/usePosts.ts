@@ -58,6 +58,7 @@ export const usePosts = (sortType: SortOption) => {
   const [currentLimit, setCurrentLimit] = useState(INITIAL_CHUNK);
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(true);
   const [pinTrigger, setPinTrigger] = useState(0);
 
   /**
@@ -131,6 +132,7 @@ export const usePosts = (sortType: SortOption) => {
         }
 
         rebuild();
+        setHasMore(postsArray.length >= currentLimit);
         setLoading(false);
       },
     );
@@ -160,8 +162,6 @@ export const usePosts = (sortType: SortOption) => {
   const loadMore = () => {
     if (!loading) setCurrentLimit((prev) => prev + MORE_CHUNK);
   };
-
-  const hasMore = firebaseMapRef.current.size >= currentLimit;
 
   return { posts, loading, loadMore, hasMore };
 };
