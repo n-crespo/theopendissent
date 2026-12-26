@@ -193,6 +193,7 @@ export const PostDetails = () => {
             placeholder="Your thoughts?"
             signedOutPlaceholder="Sign in with your UCLA email to reply"
             className="hidden rail:flex"
+            disabled={!livePost}
           />
           <AnimatePresence initial={shouldAnimateInitial}>
             {showRepliesSkeleton && replies.length === 0 ? (

@@ -66,12 +66,18 @@ function Layout() {
   const handleOpenCompose = useCallback(
     (val: boolean) => {
       if (val && !user) {
+        setActiveReplyTo(null);
         openModal("signin");
+        return;
+      }
+      // on a discussion everything is a reply, so wait for the parent post
+      if (val && isDiscussion && !activeParent) {
+        setActiveReplyTo(null);
         return;
       }
       setIsComposeOpen(val);
     },
-    [user, openModal],
+    [user, openModal, isDiscussion, activeParent],
   );
 
   useDeepLinkHandler();
