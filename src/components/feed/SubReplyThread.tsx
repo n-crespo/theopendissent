@@ -78,7 +78,8 @@ export const SubReplyThread = ({
           if (targetSubReplyId) {
             setTimeout(() => {
               const newUrl = window.location.pathname;
-              window.history.replaceState(null, "", newUrl);
+              // keep the router's history state, the Back button relies on it
+              window.history.replaceState(window.history.state, "", newUrl);
             }, 1000);
           }
 
