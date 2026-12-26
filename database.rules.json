@@ -79,7 +79,7 @@
       ".read": true,
       "$post_id": {
         ".write": "auth != null && ( (!data.exists() && newData.parent().parent().child('authorLookup').child($post_id).child('uid').val() === auth.uid && newData.parent().parent().child('users').child(auth.uid).child('posts').child($post_id).exists()) || (data.exists() && root.child('authorLookup').child($post_id).child('uid').val() === auth.uid && (!newData.exists() ? !newData.parent().parent().child('authorLookup').child($post_id).exists() && !newData.parent().parent().child('users').child(auth.uid).child('posts').child($post_id).exists() : true)) )",
-        ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['postContent', 'timestamp', 'replyCount'])))",
+        ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['postContent', 'timestamp', 'replyCount'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')) && (!data.hasChild('replyCount') || newData.hasChild('replyCount')))",
         "id": {
           ".validate": "!newData.exists() || (newData.val() === $post_id && (!data.exists() || data.val() === newData.val()))"
         },
@@ -93,7 +93,7 @@
           ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 600 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
         },
         "timestamp": {
-          ".validate": "!data.exists() || data.val() === newData.val()"
+          ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
         },
         "editedAt": {
           ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
@@ -108,7 +108,7 @@
         ".read": true,
         "$reply_id": {
           ".write": "auth != null && ( (!data.exists() && newData.parent().parent().parent().child('authorLookup').child($reply_id).child('uid').val() === auth.uid && newData.parent().parent().parent().child('users').child(auth.uid).child('replies').child($post_id).child($reply_id).exists()) || (data.exists() && root.child('authorLookup').child($reply_id).child('uid').val() === auth.uid && (!newData.exists() ? !newData.parent().parent().parent().child('authorLookup').child($reply_id).exists() && !newData.parent().parent().parent().child('users').child(auth.uid).child('replies').child($post_id).child($reply_id).exists() : true)) )",
-          ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['postContent', 'timestamp', 'parentPostId', 'interactionScore', 'replyCount', 'authorDisplay'])))",
+          ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['postContent', 'timestamp', 'parentPostId', 'interactionScore', 'replyCount', 'authorDisplay'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')) && (!data.hasChild('replyCount') || newData.hasChild('replyCount')))",
           "id": {
             ".validate": "!newData.exists() || (newData.val() === $reply_id && (!data.exists() || data.val() === newData.val()))"
           },
@@ -134,7 +134,7 @@
             ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 600 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
           },
           "timestamp": {
-            ".validate": "!data.exists() || data.val() === newData.val()"
+            ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
           },
           "editedAt": {
             ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
@@ -151,7 +151,7 @@
           ".read": true,
           "$subreply_id": {
             ".write": "auth != null && ( (!data.exists() && newData.parent().parent().parent().parent().child('authorLookup').child($subreply_id).child('uid').val() === auth.uid && newData.parent().parent().parent().parent().child('users').child(auth.uid).child('subreplies').child($post_id).child($reply_id).child($subreply_id).exists()) || (data.exists() && root.child('authorLookup').child($subreply_id).child('uid').val() === auth.uid && (!newData.exists() ? !newData.parent().parent().parent().parent().child('authorLookup').child($subreply_id).exists() && !newData.parent().parent().parent().parent().child('users').child(auth.uid).child('subreplies').child($post_id).child($reply_id).child($subreply_id).exists() : true)) )",
-            ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['id', 'postContent', 'timestamp', 'parentPostId', 'parentReplyId', 'authorDisplay'])))",
+            ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['id', 'postContent', 'timestamp', 'parentPostId', 'parentReplyId', 'authorDisplay'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')))",
             "id": {
               ".validate": "!newData.exists() || (newData.val() === $subreply_id && (!data.exists() || data.val() === newData.val()))"
             },
@@ -174,7 +174,7 @@
               ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 600 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
             },
             "timestamp": {
-              ".validate": "!data.exists() || data.val() === newData.val()"
+              ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
             },
             "editedAt": {
               ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
