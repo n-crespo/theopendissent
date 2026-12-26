@@ -105,32 +105,39 @@ export const PostDetails = () => {
     const unsubscribe = subscribeToReplies(postId, (list) => {
       setReplies(list);
       setIsLoadingReplies(false);
-
-      // Only scroll to the reply if it is the primary target (no sub-reply following it)
-      if (highlightReplyId && !highlightSubReplyId) {
-        const replyExists = list.some((r) => r.id === highlightReplyId);
-        if (replyExists) {
-          setTimeout(() => {
-            const element = document.getElementById(
-              `reply-${highlightReplyId}`,
-            );
-            if (element) {
-              element.scrollIntoView({ behavior: "smooth", block: "center" });
-
-              // Clean up URL after successful scroll
-              setTimeout(() => {
-                const newUrl = window.location.pathname;
-                // keep the router's history state, the Back button relies on it
-                window.history.replaceState(window.history.state, "", newUrl);
-              }, 1000);
-            }
-          }, 300);
-        }
-      }
     });
 
     return () => unsubscribe();
-  }, [postId, highlightReplyId, highlightSubReplyId]); // Added highlightSubReplyId to dependency array
+  }, [postId]);
+
+  // Only scroll to the reply if it is the primary target (no sub-reply following it)
+  const scrollTargetId = highlightSubReplyId ? null : highlightReplyId;
+  const isScrollTargetLoaded = replies.some((r) => r.id === scrollTargetId);
+
+  // depends on the target being loaded rather than on the list itself, so later
+  // list changes don't scroll back to it
+  useEffect(() => {
+    if (!isScrollTargetLoaded) return;
+
+    let cleanUrlTimer: number | undefined;
+    const scrollTimer = window.setTimeout(() => {
+      const element = document.getElementById(`reply-${scrollTargetId}`);
+      if (!element) return;
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      // Clean up URL after successful scroll
+      cleanUrlTimer = window.setTimeout(() => {
+        const newUrl = window.location.pathname;
+        // keep the router's history state, the Back button relies on it
+        window.history.replaceState(window.history.state, "", newUrl);
+      }, 1000);
+    }, 300);
+
+    return () => {
+      clearTimeout(scrollTimer);
+      clearTimeout(cleanUrlTimer);
+    };
+  }, [scrollTargetId, isScrollTargetLoaded]);
 
   const handleBack = () => {
     // if there is internal history, go back
