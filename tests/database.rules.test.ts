@@ -596,6 +596,7 @@ describe("Realtime Database rules", () => {
             data: {
               id: newId,
               postContent: "...",
+              authorDisplay: "Anon",
               timestamp: { ".sv": "timestamp" },
               interactionScore: 0,
               replyCount: 0,
@@ -606,6 +607,7 @@ describe("Realtime Database rules", () => {
             data: {
               id: newId,
               postContent: "...",
+              authorDisplay: "Anon",
               timestamp: { ".sv": "timestamp" },
               parentPostId: postId,
               replyCount: 0,
