@@ -126,6 +126,13 @@ describe("sharePost", () => {
     }
   });
 
+  it("cuts long content before escaping it", async () => {
+    await seed("posts/long", { postContent: "&".repeat(301) });
+    const html = await renderShare({ s: "long" });
+
+    expect(meta(html, "og:description")).toBe(`“${"&amp;".repeat(300)}...”`);
+  });
+
   it("handles stored values that are not strings", async () => {
     await seed("posts/odd", { postContent: 42, authorDisplay: { a: MARKUP } });
     const html = await renderShare({ s: "odd" });

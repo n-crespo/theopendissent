@@ -311,18 +311,18 @@ export const sharePost = onRequest(async (req, res) => {
 
     if (!data) return res.redirect(DOMAIN);
 
-    const rawContent = data.postContent || "View this discussion on The Open Dissent.";
-    const cleanContent = escapeHtml(String(rawContent));
+    const content = String(data.postContent || "View this discussion on The Open Dissent.");
 
     // prepare author ID
     const authorDisplay = data.authorDisplay || "Anonymous User";
 
     const maxLength = 300;
     const contentPreview =
-      cleanContent.length > maxLength ? `${cleanContent.slice(0, maxLength)}...` : cleanContent;
+      content.length > maxLength ? `${content.slice(0, maxLength)}...` : content;
 
     const pageTitle = escapeHtml(`@${authorDisplay} on TheOpenDissent.com`);
-    const pageDescription = `“${contentPreview}”`;
+    // escape after cutting, so an entity is never cut in half
+    const pageDescription = escapeHtml(`“${contentPreview}”`);
 
     // ids come from the client, so encode them before building any URL
     const post = encodeURIComponent(postId);
