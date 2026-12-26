@@ -35,6 +35,11 @@ export const buildCreateUpdates = ({
   score,
   isThreadAuthor,
 }: BuildCreateOptions): Record<string, any> => {
+  // without this the sub-reply would fall through to the top-level post branch
+  if (parentReplyId && !parentPostId) {
+    throw new Error("parentReplyId requires parentPostId");
+  }
+
   const updates: Record<string, any> = {};
 
   if (parentReplyId && parentPostId) {
