@@ -45,6 +45,17 @@ export const SubReplyThread = ({
   const [shouldScroll, setShouldScroll] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollTimer = useRef<number | undefined>(undefined);
+  const cleanUrlTimer = useRef<number | undefined>(undefined);
+
+  // don't scroll or rewrite the URL after leaving the page
+  useEffect(
+    () => () => {
+      clearTimeout(scrollTimer.current);
+      clearTimeout(cleanUrlTimer.current);
+    },
+    [],
+  );
 
   // Determine the final ID we need to find/highlight
   // It's either the URL target or the fresh reply target (if the parent matches)
@@ -66,7 +77,8 @@ export const SubReplyThread = ({
   // Execute scroll once data is loaded
   useEffect(() => {
     if (shouldScroll && subReplies.length > 0 && !loading) {
-      setTimeout(() => {
+      clearTimeout(scrollTimer.current);
+      scrollTimer.current = window.setTimeout(() => {
         const targetEl = effectiveSubTargetId
           ? document.getElementById(`subreply-${effectiveSubTargetId}`)
           : null;
@@ -76,7 +88,8 @@ export const SubReplyThread = ({
 
           // clean up the URL only if we just satisfied a deep link
           if (targetSubReplyId) {
-            setTimeout(() => {
+            clearTimeout(cleanUrlTimer.current);
+            cleanUrlTimer.current = window.setTimeout(() => {
               const newUrl = window.location.pathname;
               // keep the router's history state, the Back button relies on it
               window.history.replaceState(window.history.state, "", newUrl);
