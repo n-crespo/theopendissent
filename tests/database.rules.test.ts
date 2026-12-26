@@ -886,7 +886,7 @@ describe("Realtime Database rules", () => {
           await assertSucceeds(
             dbUpdate(db, path, {
               postContent: "updated content",
-              editedAt: Date.now(),
+              editedAt: { ".sv": "timestamp" },
             }),
           );
         },
@@ -956,11 +956,10 @@ describe("Realtime Database rules", () => {
           const edit = (editedAt: unknown) =>
             dbUpdate(db, path, { postContent: "updated", editedAt });
 
-          await assertFails(edit(Date.now() + 10 * MINUTE));
+          await assertFails(edit(Date.now() + MINUTE));
           await assertFails(edit(-1));
           await assertFails(edit("yesterday"));
-          // a client clock running slightly fast is fine
-          await assertSucceeds(edit(Date.now() + 2 * MINUTE));
+          await assertSucceeds(edit({ ".sv": "timestamp" }));
         },
       );
 
@@ -984,7 +983,7 @@ describe("Realtime Database rules", () => {
           await assertSucceeds(
             dbUpdate(db, "/", {
               [`${path}/postContent`]: "updated",
-              [`${path}/editedAt`]: Date.now(),
+              [`${path}/editedAt`]: { ".sv": "timestamp" },
             }),
           );
           await assertSucceeds(
@@ -1011,7 +1010,7 @@ describe("Realtime Database rules", () => {
           await assertSucceeds(
             dbUpdate(userDb(uidCurrent), path, {
               postContent: "late but ok",
-              editedAt: Date.now(),
+              editedAt: { ".sv": "timestamp" },
             }),
           );
         },
@@ -1027,12 +1026,14 @@ describe("Realtime Database rules", () => {
           await assertFails(
             dbUpdate(db, path, {
               postContent: "too late",
-              editedAt: Date.now(),
+              editedAt: { ".sv": "timestamp" },
             }),
           );
           // each field on its own
           await assertFails(dbUpdate(db, path, { postContent: "too late" }));
-          await assertFails(dbUpdate(db, path, { editedAt: Date.now() }));
+          await assertFails(
+            dbUpdate(db, path, { editedAt: { ".sv": "timestamp" } }),
+          );
           // removing the content counts as an edit too
           await assertFails(dbSet(db, `${path}/postContent`, null));
         },
@@ -1087,7 +1088,10 @@ describe("Realtime Database rules", () => {
         async ({ path }) => {
           const db = userDb(uidCurrent);
           const edit = (postContent: string) =>
-            dbUpdate(db, path, { postContent, editedAt: Date.now() });
+            dbUpdate(db, path, {
+              postContent,
+              editedAt: { ".sv": "timestamp" },
+            });
 
           await assertSucceeds(edit("first edit"));
           await assertFails(dbSet(db, `${path}/editedAt`, null));

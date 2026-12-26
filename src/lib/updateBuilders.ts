@@ -133,11 +133,11 @@ export const buildDeleteUpdates = (
 // ---------------------------------------------------------------------------
 
 /**
- * Builds the multi-path update for editing postContent and/or editedAt.
+ * Builds the multi-path update for editing postContent.
  */
 export const buildEditUpdates = (
   post: Pick<Post, "id" | "parentPostId" | "parentReplyId">,
-  changes: Partial<Pick<Post, "postContent" | "editedAt">>,
+  postContent: string,
 ): Record<string, any> => {
   const { id, parentPostId, parentReplyId } = post;
   const path =
@@ -148,8 +148,8 @@ export const buildEditUpdates = (
         : `posts/${id}`;
 
   return {
-    [`${path}/postContent`]: changes.postContent,
-    [`${path}/editedAt`]: changes.editedAt,
+    [`${path}/postContent`]: postContent,
+    [`${path}/editedAt`]: SERVER_TIMESTAMP,
   };
 };
 

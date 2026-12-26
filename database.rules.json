@@ -96,7 +96,7 @@
           ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
         },
         "editedAt": {
-          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
         },
         "authorDisplay": {
           ".validate": "newData.isString() && newData.val().length <= 100 && (!data.parent().exists() || newData.val() === data.val())"
@@ -143,7 +143,7 @@
             ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
           },
           "editedAt": {
-            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
           },
           "$other": {
             ".validate": false
@@ -186,7 +186,7 @@
               ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
             },
             "editedAt": {
-              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
             },
             "$other": {
               ".validate": false

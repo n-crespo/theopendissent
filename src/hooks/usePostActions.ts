@@ -70,7 +70,7 @@ export const usePostActions = (post: Post) => {
     setIsSaving(true);
     setEditError(null);
     try {
-      await updatePost(post, { postContent: trimmed, editedAt: Date.now() });
+      await updatePost(post, trimmed);
       setIsEditing(false);
       return true;
     } catch (err) {

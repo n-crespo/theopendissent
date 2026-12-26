@@ -161,13 +161,13 @@ export class EditWindowClosedError extends Error {
  */
 export const updatePost = async (
   post: Pick<Post, "id" | "parentPostId" | "parentReplyId" | "timestamp">,
-  changes: Partial<Pick<Post, "postContent" | "editedAt">>,
+  postContent: string,
 ) => {
   if (!isWithinEditWindow(post.timestamp)) {
     throw new EditWindowClosedError();
   }
   if (skipPreviewWrite("updatePost")) return;
-  return update(ref(db), buildEditUpdates(post, changes));
+  return update(ref(db), buildEditUpdates(post, postContent));
 };
 
 /**

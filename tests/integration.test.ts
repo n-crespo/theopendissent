@@ -740,19 +740,20 @@ describe("Integration tests (updateBuilders + rules)", () => {
     it("allows owner to edit postContent and editedAt on a post", async () => {
       const updates = buildEditUpdates(
         { id: postId, parentPostId: undefined, parentReplyId: undefined },
-        { postContent: "updated content", editedAt: Date.now() },
+        "updated content",
       );
 
       await assertSucceeds(dbUpdate(userDb(uid), "/", updates));
 
       const snap = await dbGet(guestDb(), `posts/${postId}`);
       expect(snap.val().postContent).toBe("updated content");
+      expect(snap.val().editedAt).toBeTypeOf("number");
     });
 
     it("allows owner to edit a reply", async () => {
       const updates = buildEditUpdates(
         { id: replyId, parentPostId: postId, parentReplyId: undefined },
-        { postContent: "updated reply", editedAt: Date.now() },
+        "updated reply",
       );
 
       await assertSucceeds(dbUpdate(userDb(uid), "/", updates));
@@ -764,7 +765,7 @@ describe("Integration tests (updateBuilders + rules)", () => {
     it("allows owner to edit a sub-reply", async () => {
       const updates = buildEditUpdates(
         { id: subId, parentPostId: postId, parentReplyId: replyId },
-        { postContent: "updated sub", editedAt: Date.now() },
+        "updated sub",
       );
 
       await assertSucceeds(dbUpdate(userDb(uid), "/", updates));
@@ -779,7 +780,7 @@ describe("Integration tests (updateBuilders + rules)", () => {
     it("denies non-owner from editing", async () => {
       const updates = buildEditUpdates(
         { id: postId, parentPostId: undefined, parentReplyId: undefined },
-        { postContent: "hacked", editedAt: Date.now() },
+        "hacked",
       );
 
       await assertFails(dbUpdate(userDb(uidOther), "/", updates));
@@ -794,7 +795,7 @@ describe("Integration tests (updateBuilders + rules)", () => {
 
       const updates = buildEditUpdates(
         { id: postId, parentPostId: undefined, parentReplyId: undefined },
-        { postContent: "too late", editedAt: Date.now() },
+        "too late",
       );
 
       await assertFails(dbUpdate(userDb(uid), "/", updates));
@@ -815,7 +816,7 @@ describe("Integration tests (updateBuilders + rules)", () => {
     it("denies guest from editing", async () => {
       const updates = buildEditUpdates(
         { id: postId, parentPostId: undefined, parentReplyId: undefined },
-        { postContent: "hacked", editedAt: Date.now() },
+        "hacked",
       );
 
       await assertFails(dbUpdate(guestDb(), "/", updates));
