@@ -5,7 +5,7 @@ import { InstallPwaModal } from "./InstallPwaModal";
 import { SignOutModal } from "./SignOutModal";
 import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
 import { ListenModal } from "./ListenModal";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { FollowUsModal } from "./FollowUsModal";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { InfoModal } from "./InfoModal";
@@ -15,7 +15,13 @@ import { InfoModal } from "./InfoModal";
  * Uses Framer Motion for entry/exit and automatic layout resizing.
  */
 export const GlobalModal = () => {
-  const { modalStack, closeModal } = useModal();
+  const { modalStack, closeModal: popModal } = useModal();
+  // set while a modal is doing something that must not be dismissed midway
+  const [isCloseBlocked, setIsCloseBlocked] = useState(false);
+
+  const closeModal = () => {
+    if (!isCloseBlocked) popModal();
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -27,7 +33,7 @@ export const GlobalModal = () => {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [modalStack, closeModal]);
+  }, [modalStack, popModal, isCloseBlocked]);
 
   return (
     <AnimatePresence>
@@ -63,8 +69,9 @@ export const GlobalModal = () => {
               {/* Header */}
               <div className="sticky top-0 z-50 flex h-10 w-full shrink-0 items-center justify-end bg-white/80 backdrop-blur-sm px-1">
                 <button
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-stone-500 transition-colors hover:bg-stone-100"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-stone-500 transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
                   onClick={closeModal}
+                  disabled={isCloseBlocked}
                   aria-label="Close"
                 >
                   <i className="bi bi-x-lg text-lg"></i>
@@ -78,7 +85,10 @@ export const GlobalModal = () => {
                 {modal.type === "installPwa" && <InstallPwaModal />}
                 {modal.type === "signOut" && <SignOutModal />}
                 {modal.type === "deleteAccount" && (
-                  <DeleteAccountModal onClose={closeModal} />
+                  <DeleteAccountModal
+                    onClose={closeModal}
+                    onBusyChange={setIsCloseBlocked}
+                  />
                 )}
                 {modal.type === "deleteConfirm" && (
                   <ConfirmDeleteModal

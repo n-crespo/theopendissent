@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { deleteUserAccount } from "../../lib/firebase";
 import { useAuth } from "../../context/AuthContext";
@@ -6,16 +6,23 @@ import { LoadingDots } from "../ui/LoadingDots";
 
 interface Props {
   onClose: () => void;
+  /** reports when deletion is running, so the dialog can't be dismissed */
+  onBusyChange: (isBusy: boolean) => void;
 }
 
 const CONFIRMATION_PHRASE = "I want to delete my account";
 
-export const DeleteAccountModal = ({ onClose }: Props) => {
+export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
   const { user } = useAuth();
   const [inputValue, setInputValue] = useState("");
   const [deleteContent, setDeleteContent] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    onBusyChange(isDeleting);
+    return () => onBusyChange(false);
+  }, [isDeleting, onBusyChange]);
 
   const isConfirmed = inputValue === CONFIRMATION_PHRASE;
 
