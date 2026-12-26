@@ -19,8 +19,11 @@ export function shuffleArray<T>(array: T[]): T[] {
 /**
  * Converts a past Date object into a human-readable "time ago" string.
  * ex. "3 hours ago", "yesterday", "5 months ago".
+ * Returns "" for an invalid date, which Intl would otherwise throw on.
  */
 export function timeAgo(date: Date, locale: string = "en"): string {
+  if (Number.isNaN(date.getTime())) return "";
+
   const now = new Date();
   const diffInMilliseconds = now.getTime() - date.getTime();
   const diffInSeconds = Math.floor(diffInMilliseconds / 1000);
@@ -68,6 +71,16 @@ export function timeAgo(date: Date, locale: string = "en"): string {
 
   return rtf.format(0 - value, unit);
 }
+
+const ANONYMOUS_NAME = "Anonymous User";
+/** Keep in sync with the `authorDisplay` limit in database.rules.json. */
+const MAX_AUTHOR_NAME_LENGTH = 100;
+
+/** Author name that is always safe to render, whatever the stored value is. */
+export const getAuthorName = (authorDisplay: unknown): string =>
+  typeof authorDisplay === "string" && authorDisplay
+    ? authorDisplay.slice(0, MAX_AUTHOR_NAME_LENGTH)
+    : ANONYMOUS_NAME;
 
 export const formatCompactNumber = (number: number) => {
   return Intl.NumberFormat("en-US", {

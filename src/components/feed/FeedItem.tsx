@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { memo, useRef, useState } from "react";
 import { Post } from "../../types";
-import { timeAgo, getStanceLabel } from "../../utils";
+import { timeAgo, getAuthorName, getStanceLabel } from "../../utils";
 import { usePostActions } from "../../hooks/usePostActions";
 import { useShare } from "../../hooks/useShare";
 import { useReport } from "../../hooks/useReport";
@@ -159,12 +159,7 @@ export const FeedItem = memo(
                 <span className="text-sm font-semibold text-stone-900 leading-tight flex items-center gap-x-1.5">
                   {isOwner && <Badge label="You" variant="blue" />}
                   {isThreadAuthor && <Badge label="Author" variant="green" />}
-                  <span>
-                    {item.authorDisplay &&
-                    item.authorDisplay !== "Anonymous User"
-                      ? item.authorDisplay
-                      : "Anonymous User"}
-                  </span>
+                  <span>{getAuthorName(item.authorDisplay)}</span>
                 </span>
                 <div className="flex items-center flex-wrap gap-x-1 text-2xs text-stone-400 font-medium tracking-tight">
                   <span>{formattedTime}</span>

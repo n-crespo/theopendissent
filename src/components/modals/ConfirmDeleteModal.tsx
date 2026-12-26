@@ -1,4 +1,5 @@
 import { Badge } from "../ui/Badge";
+import { getAuthorName } from "../../utils";
 
 interface ConfirmDeleteModalProps {
   onClose: () => void;
@@ -10,7 +11,7 @@ interface ConfirmDeleteModalProps {
 
 export const ConfirmDeleteModal = ({
   itemName,
-  authorDisplay = "Anonymous User",
+  authorDisplay,
   isThreadAuthor = false,
   onConfirm,
   onClose,
@@ -33,11 +34,7 @@ export const ConfirmDeleteModal = ({
             <span className="text-sm font-semibold text-stone-900 leading-tight flex items-center gap-x-1.5">
               <Badge label="You" variant="blue" />
               {isThreadAuthor && <Badge label="Author" variant="green" />}
-              <span>
-                {authorDisplay && authorDisplay !== "Anonymous User"
-                  ? authorDisplay
-                  : "Anonymous User"}
-              </span>
+              <span>{getAuthorName(authorDisplay)}</span>
             </span>
             <div className="flex items-center flex-wrap gap-x-1 text-2xs text-stone-400 font-medium tracking-tight">
               <span>Just now</span>
