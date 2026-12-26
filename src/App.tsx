@@ -115,6 +115,13 @@ function Layout() {
     }
   }, [user, loading, pathname, searchParams]);
 
+  // compose outlives the page that opened it, so a reply left open here would
+  // lose its parent and publish as a top-level post
+  useEffect(() => {
+    setIsComposeOpen(false);
+    setActiveReplyTo(null);
+  }, [pathname]);
+
   useEffect(() => {
     if (navType !== "POP")
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
