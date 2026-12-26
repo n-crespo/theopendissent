@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Post } from "../../types";
 import { subscribeToSubRepliesWithGap } from "../../lib/firebase";
 import { FeedItem } from "./FeedItem";
+import { FeedItemBoundary } from "./FeedItemBoundary";
 import { useOutletContext, useNavigationType } from "react-router-dom";
 
 const PAGE_SIZE = 3;
@@ -222,13 +223,15 @@ export const SubReplyThread = ({
                           exit={{ opacity: 0 }}
                           transition={{ duration: 0.2, ease: "easeOut" }}
                         >
-                          <FeedItem
-                            item={sr}
-                            isReply={true}
-                            // Pass the highlighted state
-                            highlighted={sr.id === targetSubReplyId}
-                            onReply={onReply}
-                          />
+                          <FeedItemBoundary item={sr}>
+                            <FeedItem
+                              item={sr}
+                              isReply={true}
+                              // Pass the highlighted state
+                              highlighted={sr.id === targetSubReplyId}
+                              onReply={onReply}
+                            />
+                          </FeedItemBoundary>
                         </motion.div>
 
                         {isEndOfTop && (

@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FeedItem } from "../components/feed/FeedItem";
+import { FeedItemBoundary } from "../components/feed/FeedItemBoundary";
 import { ProfileReplyItem } from "../components/feed/ProfileReplyItem";
 import { FeedItemSkeleton } from "../components/ui/FeedItemSkeleton";
 import { GlassToggle } from "../components/ui/GlassToggle";
@@ -101,9 +102,13 @@ export const Profile = () => {
                 posts.map((item) => (
                   <div key={item.id}>
                     {filter === "replies" ? (
-                      <ProfileReplyItem reply={item} />
+                      <FeedItemBoundary item={item}>
+                        <ProfileReplyItem reply={item} />
+                      </FeedItemBoundary>
                     ) : (
-                      <FeedItem item={item} isReply={!!item.parentPostId} />
+                      <FeedItemBoundary item={item}>
+                        <FeedItem item={item} isReply={!!item.parentPostId} />
+                      </FeedItemBoundary>
                     )}
                   </div>
                 ))

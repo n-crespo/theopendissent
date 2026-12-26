@@ -11,9 +11,11 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { subscribeToPost, subscribeToReplies } from "../lib/firebase";
 import { FeedItem } from "../components/feed/FeedItem";
+import { FeedItemBoundary } from "../components/feed/FeedItemBoundary";
 import { SubReplyThread } from "../components/feed/SubReplyThread";
 import { useAuth } from "../context/AuthContext";
 import { Post } from "../types";
+import { getAuthorName } from "../utils";
 import { FeedItemSkeleton } from "../components/ui/FeedItemSkeleton";
 import { ComposeTrigger } from "../components/feed/ComposeTrigger";
 
@@ -148,10 +150,7 @@ export const PostDetails = () => {
     }
   };
 
-  const postAuthor =
-    livePost?.authorDisplay && livePost.authorDisplay !== "Anonymous User"
-      ? livePost.authorDisplay
-      : "Anonymous User";
+  const postAuthor = getAuthorName(livePost?.authorDisplay);
 
   return (
     <div className="flex flex-col gap-y-6">
@@ -180,12 +179,14 @@ export const PostDetails = () => {
           {showPostSkeleton ? (
             <FeedItemSkeleton />
           ) : livePost ? (
-            <FeedItem
-              item={livePost}
-              disableClick={true}
-              isReply={false}
-              onDiscuss={() => setIsComposeOpen(true)}
-            />
+            <FeedItemBoundary item={livePost}>
+              <FeedItem
+                item={livePost}
+                disableClick={true}
+                isReply={false}
+                onDiscuss={() => setIsComposeOpen(true)}
+              />
+            </FeedItemBoundary>
           ) : null}
         </section>
 
@@ -224,17 +225,19 @@ export const PostDetails = () => {
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
                 >
-                  <FeedItem
-                    item={reply}
-                    isReply={true}
-                    highlighted={
-                      highlightReplyId === reply.id && !highlightSubReplyId
-                    }
-                    onReply={() => {
-                      setActiveReplyTo(reply);
-                      setIsComposeOpen(true);
-                    }}
-                  />
+                  <FeedItemBoundary item={reply}>
+                    <FeedItem
+                      item={reply}
+                      isReply={true}
+                      highlighted={
+                        highlightReplyId === reply.id && !highlightSubReplyId
+                      }
+                      onReply={() => {
+                        setActiveReplyTo(reply);
+                        setIsComposeOpen(true);
+                      }}
+                    />
+                  </FeedItemBoundary>
                   <SubReplyThread
                     parentPostId={postId!}
                     parentReply={reply}

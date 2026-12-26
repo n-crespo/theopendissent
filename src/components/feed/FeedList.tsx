@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LoadingDots } from "../ui/LoadingDots";
 import { FeedItem } from "./FeedItem";
+import { FeedItemBoundary } from "./FeedItemBoundary";
 import { InfoCard } from "./InfoCard";
 import { FeedItemSkeleton } from "../ui/FeedItemSkeleton";
 import { Post } from "../../types";
@@ -95,11 +96,13 @@ export const FeedList = ({
               transition={{ duration: 0.28, ease: "easeOut" }}
               className="w-full"
             >
-              <FeedItem
-                item={highlightedPost}
-                highlighted={true}
-                isReply={!!highlightedPost.parentPostId}
-              />
+              <FeedItemBoundary item={highlightedPost}>
+                <FeedItem
+                  item={highlightedPost}
+                  highlighted={true}
+                  isReply={!!highlightedPost.parentPostId}
+                />
+              </FeedItemBoundary>
             </motion.div>
           )}
 
@@ -127,10 +130,12 @@ export const FeedList = ({
                 className={entry.kind === "post" ? "w-full" : "w-full wide:hidden"}
               >
                 {entry.kind === "post" ? (
-                  <FeedItem
-                    item={entry.post}
-                    isReply={!!entry.post.parentPostId}
-                  />
+                  <FeedItemBoundary item={entry.post}>
+                    <FeedItem
+                      item={entry.post}
+                      isReply={!!entry.post.parentPostId}
+                    />
+                  </FeedItemBoundary>
                 ) : (
                   <InfoCard card={entry.card} />
                 )}
