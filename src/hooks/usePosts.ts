@@ -52,10 +52,6 @@ export const unpinPost = (postId: string): void => {
   pinListeners.forEach((l) => l());
 };
 
-export const clearPinnedPosts = (): void => {
-  pinnedPosts = [];
-};
-
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 /**
