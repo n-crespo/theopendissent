@@ -304,6 +304,7 @@ describe("Realtime Database rules", () => {
           lookupData: { uid: uidCurrent, type: "post" },
           validData: {
             id: newId,
+            authorDisplay: "A".repeat(100),
             postContent: "test content",
             timestamp: { ".sv": "timestamp" },
             replyCount: 0,
@@ -430,6 +431,23 @@ describe("Realtime Database rules", () => {
                 [lookup]: lookupData,
               }),
             );
+
+            // bad author name, bad edit time, unknown field
+            for (const bad of [
+              { authorDisplay: { first: "A" } },
+              { authorDisplay: 42 },
+              { authorDisplay: "A".repeat(101) },
+              { editedAt: Date.now() + 10 * MINUTE },
+              { extra: true },
+            ]) {
+              await assertFails(
+                dbUpdate(db, "/", {
+                  [path]: { ...validData, ...bad },
+                  [profile]: true,
+                  [lookup]: lookupData,
+                }),
+              );
+            }
           },
         );
       });
@@ -903,6 +921,75 @@ describe("Realtime Database rules", () => {
 
           await assertFails(dbUpdate(dbOther, path, edit));
           await assertFails(dbUpdate(dbGuest, path, edit));
+        },
+      );
+    });
+
+    describe("Author name and edit time", () => {
+      const seedField = (path: string, value: unknown) =>
+        testEnv.withSecurityRulesDisabled((c) =>
+          dbSet(dbFromContext(c), path, value),
+        );
+
+      it.each(scenarios)(
+        "denies changing the author name of $label",
+        async ({ path }) => {
+          await seedField(`${path}/authorDisplay`, "Anon");
+          const db = userDb(uidCurrent);
+          await assertSucceeds(dbUpdate(db, path, { authorDisplay: "Anon" }));
+          await assertFails(dbUpdate(db, path, { authorDisplay: "Alice" }));
+
+          // nor by clearing it first
+          await seedField(`${path}/authorDisplay`, null);
+          await assertFails(dbUpdate(db, path, { authorDisplay: "Alice" }));
+        },
+      );
+
+      it.each(scenarios)(
+        "denies an out of range edit time on $label",
+        async ({ path }) => {
+          const db = userDb(uidCurrent);
+          const edit = (editedAt: unknown) =>
+            dbUpdate(db, path, { postContent: "updated", editedAt });
+
+          await assertFails(edit(Date.now() + 10 * MINUTE));
+          await assertFails(edit(-1));
+          await assertFails(edit("yesterday"));
+          // a client clock running slightly fast is fine
+          await assertSucceeds(edit(Date.now() + 2 * MINUTE));
+        },
+      );
+
+      it.each(scenarios)(
+        "denies adding unknown fields to $label",
+        async ({ path }) => {
+          const db = userDb(uidCurrent);
+          await assertFails(dbUpdate(db, path, { extra: true }));
+          await assertFails(dbUpdate(db, path, { extra: { nested: "x" } }));
+        },
+      );
+
+      it.each(scenarios)(
+        "allows editing and deleting a $label that has legacy fields",
+        async ({ path, lookup, profile }) => {
+          await seedField(`${path}/content`, "old body");
+          await seedField(`${path}/userId`, uidCurrent);
+          await seedField(`${path}/metrics`, { interestedCount: 1 });
+          const db = userDb(uidCurrent);
+
+          await assertSucceeds(
+            dbUpdate(db, "/", {
+              [`${path}/postContent`]: "updated",
+              [`${path}/editedAt`]: Date.now(),
+            }),
+          );
+          await assertSucceeds(
+            dbUpdate(db, "/", {
+              [path]: null,
+              [profile]: null,
+              [lookup]: null,
+            }),
+          );
         },
       );
     });

@@ -119,6 +119,7 @@ pnpm vitest run tests/share-post.test.ts # run one test file, also assumes backe
     - owner edit within the 15 min edit window (post/reply/subreply) (3)
     - owner delete after the edit window (3)
     - replying to a post/reply whose edit window has closed
+    - owner edit/delete of content that has legacy fields (3)
   - DENIES
     - non-owner edit postContent
     - owner edit of postContent and/or editedAt after the edit window (3)
@@ -127,3 +128,6 @@ pnpm vitest run tests/share-post.test.ts # run one test file, also assumes backe
     - removing, replacing or adding a timestamp (3)
     - removing editedAt (3)
     - removing replyCount (post/reply) (2)
+    - changing the author name of existing content (3)
+    - an edit time that is negative, non-numeric or in the future (3)
+    - adding unknown fields (3)

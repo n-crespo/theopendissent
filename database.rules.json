@@ -96,7 +96,13 @@
           ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
         },
         "editedAt": {
-          ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+        },
+        "authorDisplay": {
+          ".validate": "newData.isString() && newData.val().length <= 100 && (!data.parent().exists() || newData.val() === data.val())"
+        },
+        "$other": {
+          ".validate": false
         }
       }
     },
@@ -122,7 +128,7 @@
             ".validate": "!data.exists() ? newData.val() == 0 : newData.val() == data.val()"
           },
           "authorDisplay": {
-            ".validate": "newData.isString() && newData.val().length <= 100 && (root.child('authorLookup').child($post_id).child('uid').val() !== auth.uid || newData.val() === root.child('posts').child($post_id).child('authorDisplay').val())"
+            ".validate": "newData.isString() && newData.val().length <= 100 && (!data.parent().exists() || newData.val() === data.val()) && (root.child('authorLookup').child($post_id).child('uid').val() !== auth.uid || newData.val() === root.child('posts').child($post_id).child('authorDisplay').val())"
           },
           "isThreadAuthor": {
             ".validate": "!newData.exists() || (newData.isBoolean() && newData.val() === (root.child('authorLookup').child($post_id).child('uid').val() === auth.uid))"
@@ -137,7 +143,10 @@
             ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
           },
           "editedAt": {
-            ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+          },
+          "$other": {
+            ".validate": false
           }
         }
       }
@@ -165,7 +174,7 @@
               ".validate": "!newData.exists() || newData.val() === $post_id"
             },
             "authorDisplay": {
-              ".validate": "newData.isString() && newData.val().length <= 100 && (root.child('authorLookup').child($post_id).child('uid').val() !== auth.uid || newData.val() === root.child('posts').child($post_id).child('authorDisplay').val()) && (root.child('authorLookup').child($reply_id).child('uid').val() !== auth.uid || newData.val() === root.child('replies').child($post_id).child($reply_id).child('authorDisplay').val())"
+              ".validate": "newData.isString() && newData.val().length <= 100 && (!data.parent().exists() || newData.val() === data.val()) && (root.child('authorLookup').child($post_id).child('uid').val() !== auth.uid || newData.val() === root.child('posts').child($post_id).child('authorDisplay').val()) && (root.child('authorLookup').child($reply_id).child('uid').val() !== auth.uid || newData.val() === root.child('replies').child($post_id).child($reply_id).child('authorDisplay').val())"
             },
             "isThreadAuthor": {
               ".validate": "!newData.exists() || (newData.isBoolean() && newData.val() === (root.child('authorLookup').child($post_id).child('uid').val() === auth.uid))"
@@ -177,7 +186,10 @@
               ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
             },
             "editedAt": {
-              ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000 && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+            },
+            "$other": {
+              ".validate": false
             }
           }
         }
