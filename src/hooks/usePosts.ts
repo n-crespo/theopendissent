@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { subscribeToFeed } from "../lib/firebase";
+import { subscribeToFeed, subscribeToPost } from "../lib/firebase";
 import { Post } from "../types";
 import { SortOption } from "../context/FeedSortContext";
 
@@ -8,7 +8,8 @@ export const MORE_CHUNK = 10; // M: posts added per "Load more" click
 
 // ─── Module-level singletons ─────────────────────────────────────────────────
 const weightMap = new Map<string, number>();
-let pinnedPosts: Post[] = [];
+/** The user's own new posts, oldest first. Deleted ones are kept as null. */
+const pinnedPosts = new Map<string, Post | null>();
 const pinListeners = new Set<() => void>();
 
 /**
@@ -30,26 +31,21 @@ const shuffleChunk = (chunk: Post[]): Post[] =>
 /**
  * Pins a user-created post to the top of the feed.
  * The frozen Firebase window excludes posts created after page load,
- * so we inject the user's own new posts manually here.
+ * so we inject the user's own new posts manually here and keep each one live,
+ * so edits, replies and deletion show up in the feed.
  */
 export const pinPostToTop = (post: Post): void => {
   const isReply = !!(post.parentPostId || post.parentReplyId);
-  if (isReply) return;
+  if (isReply || pinnedPosts.has(post.id)) return;
 
-  if (!pinnedPosts.find((p) => p.id === post.id)) {
-    pinnedPosts = [post, ...pinnedPosts];
+  const setPinned = (latest: Post | null) => {
+    pinnedPosts.set(post.id, latest);
     pinListeners.forEach((l) => l());
-  }
-};
-
-/**
- * Removes a pinned post, e.g. after its owner deletes it. Pinned posts are
- * static snapshots, so without this a deleted post would linger in the feed.
- */
-export const unpinPost = (postId: string): void => {
-  if (!pinnedPosts.some((p) => p.id === postId)) return;
-  pinnedPosts = pinnedPosts.filter((p) => p.id !== postId);
-  pinListeners.forEach((l) => l());
+  };
+  setPinned(post);
+  // Stays subscribed after a deletion: if the server rejects it, Firebase
+  // rolls back and sends the post again.
+  subscribeToPost(post.id, setPinned);
 };
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -153,7 +149,10 @@ export const usePosts = (sortType: SortOption) => {
     const orderedPosts = stableOrderRef.current
       .map((id) => firebaseMapRef.current.get(id))
       .filter((p): p is Post => p !== undefined);
-    setPosts([...pinnedPosts, ...orderedPosts]);
+    const livePins = [...pinnedPosts.values()]
+      .filter((p) => p !== null)
+      .reverse();
+    setPosts([...livePins, ...orderedPosts]);
   };
 
   const loadMore = () => {
