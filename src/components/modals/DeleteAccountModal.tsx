@@ -65,8 +65,8 @@ export const DeleteAccountModal = ({ onClose }: Props) => {
               Delete all my posts and replies
             </span>
             <span className="text-sm text-stone-500 mt-1 leading-relaxed">
-              If unchecked, your content will remain visible but your name will
-              be permanently changed to "[Deleted User]".
+              If unticked, your posts and replies are anonymized, not deleted:
+              they stay up with your name replaced by "Anonymous User".
             </span>
           </div>
         </label>
