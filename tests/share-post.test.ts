@@ -101,6 +101,8 @@ describe("sharePost", () => {
     expect(meta(html, "og:title")).toBe("@bruin on TheOpenDissent.com");
     expect(meta(html, "og:description")).toBe("“Hello world”");
     expect(meta(html, "og:url")).toBe(`${SITE}${share}`);
+    expect(meta(html, "og:image")).toBe(`${SITE}/og-image.jpg`);
+    expect(meta(html, "twitter:image")).toBe(`${SITE}/og-image.jpg`);
     expect(scriptTarget(html)).toBe(`${SITE}${app}`);
   });
 
