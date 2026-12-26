@@ -8,14 +8,7 @@ import {
 const HOST = "127.0.0.1";
 const PORT = 9000;
 
-/**
- * Connects a test file to its own emulator database.
- *
- * `clearDatabase` clears the namespace named after `projectId`, so the database
- * must use that same name. Pass a name no other test file uses, because files
- * run in parallel and each one clears its database. The `demo-` prefix marks a
- * project that Firebase never resolves to a real one.
- */
+// Use a different projectId in each test file: files run in parallel and each clears its database.
 export const createTestEnv = (projectId: `demo-${string}`) =>
   initializeTestEnvironment({
     projectId,
@@ -26,13 +19,9 @@ export const createTestEnv = (projectId: `demo-${string}`) =>
     },
   });
 
-/** The database of the test environment the context came from. */
 export const dbFromContext = (context: RulesTestContext) => context.database();
 
-/**
- * Points the Admin SDK's default app at the same emulator database. Call before
- * importing anything from `functions/`, which initializes the app on import.
- */
+// Call before importing functions/, which initializes the Admin SDK on import.
 export const useAdminEmulator = (projectId: `demo-${string}`) => {
   process.env.GCLOUD_PROJECT = projectId;
   process.env.FIREBASE_CONFIG = JSON.stringify({
