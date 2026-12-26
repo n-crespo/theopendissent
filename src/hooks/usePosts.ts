@@ -146,7 +146,9 @@ export const usePosts = (sortType: SortOption) => {
   // ─── Helpers ─────────────────────────────────────────────────────────────
 
   const rebuild = () => {
+    // If the client clock runs ahead, the query can also return a pinned post.
     const orderedPosts = stableOrderRef.current
+      .filter((id) => !pinnedPosts.has(id))
       .map((id) => firebaseMapRef.current.get(id))
       .filter((p): p is Post => p !== undefined);
     const livePins = [...pinnedPosts.values()]
