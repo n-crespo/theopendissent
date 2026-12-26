@@ -501,6 +501,91 @@ describe("Realtime Database rules", () => {
         );
       });
 
+      describe("Ownership", () => {
+        afterEach(removeScenarios);
+
+        const seed = (values: Record<string, unknown>) =>
+          testEnv.withSecurityRulesDisabled((c) =>
+            dbUpdate(dbFromContext(c), "/", values),
+          );
+
+        it.each(scenarios)(
+          "denies claiming an existing $label that has no owner",
+          async ({ path, profile, lookup, lookupData, validData }) => {
+            await seed({ [path]: validData });
+            await assertFails(
+              dbUpdate(userDb(uidCurrent), "/", {
+                [profile]: true,
+                [lookup]: lookupData,
+              }),
+            );
+          },
+        );
+
+        it.each(scenarios)(
+          "denies owner from removing the lookup while $label exists",
+          async ({ path, profile, lookup, lookupData, validData }) => {
+            await seed({
+              [path]: validData,
+              [profile]: true,
+              [lookup]: lookupData,
+            });
+            const db = userDb(uidCurrent);
+            await assertFails(dbSet(db, lookup, null));
+            await assertFails(
+              dbUpdate(db, "/", { [profile]: null, [lookup]: null }),
+            );
+          },
+        );
+
+        it.each(scenarios)(
+          "allows owner to remove the lookup once $label is gone",
+          async ({ lookup, lookupData }) => {
+            await seed({ [lookup]: lookupData });
+            await assertSucceeds(dbSet(userDb(uidCurrent), lookup, null));
+          },
+        );
+
+        // a lookup only grants ownership of the exact content it points to
+        const [post, reply, sub] = scenarios;
+        it.each([
+          { ...post, wrong: "type", lookupData: reply.lookupData },
+          { ...reply, wrong: "type", lookupData: post.lookupData },
+          {
+            ...reply,
+            wrong: "postId",
+            lookupData: { ...reply.lookupData, postId: "other" },
+          },
+          { ...sub, wrong: "type", lookupData: reply.lookupData },
+          {
+            ...sub,
+            wrong: "postId",
+            lookupData: { ...sub.lookupData, postId: "other" },
+          },
+          {
+            ...sub,
+            wrong: "replyId",
+            lookupData: { ...sub.lookupData, replyId: "other" },
+          },
+        ])(
+          "denies all $label writes when the lookup has another $wrong",
+          async ({ path, profile, lookup, lookupData, validData }) => {
+            const db = userDb(uidCurrent);
+            await seed({ [lookup]: lookupData });
+            await assertFails(
+              dbUpdate(db, "/", { [path]: validData, [profile]: true }),
+            );
+
+            await seed({ [path]: { ...validData, timestamp: Date.now() } });
+            await assertFails(dbSet(db, profile, true));
+            await assertFails(dbUpdate(db, path, { postContent: "edited" }));
+            await assertFails(
+              dbUpdate(db, "/", { [path]: null, [lookup]: null }),
+            );
+          },
+        );
+      });
+
       describe("Post Creation", () => {
         it("allows: all required fields + both receipts (with cleanup)", async () => {
           const s = scenarios[0];
