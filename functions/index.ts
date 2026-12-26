@@ -27,6 +27,15 @@ const escapeHtml = (unsafe: string) => {
     .replace(/'/g, "&#039;");
 };
 
+/** Query params can be repeated or nested, so take the first string or nothing. */
+const getStringParam = (value: unknown): string | undefined => {
+  const first = Array.isArray(value) ? value[0] : value;
+  return typeof first === "string" ? first : undefined;
+};
+
+/** Quotes a string for an inline script; "<" could otherwise close the script tag. */
+const toScriptString = (value: string) => JSON.stringify(value).replace(/</g, "\\u003c");
+
 /** * Helper: Fetches the metadata from authorLookup to find the owner
  * and the exact path of any content ID.
  */
@@ -283,9 +292,9 @@ export const updateSubReplyCount = onValueWritten(
  * Usage: https://site.com/share?s=<postId>&p=<parentId>&r=<rootId>
  */
 export const sharePost = onRequest(async (req, res) => {
-  const postId = req.query.s as string;
-  const parentId = req.query.p as string;
-  const rootId = req.query.r as string; // minimal change: added rootId
+  const postId = getStringParam(req.query.s);
+  const parentId = getStringParam(req.query.p);
+  const rootId = getStringParam(req.query.r);
 
   if (!postId) return res.redirect(DOMAIN);
 
@@ -303,7 +312,7 @@ export const sharePost = onRequest(async (req, res) => {
     if (!data) return res.redirect(DOMAIN);
 
     const rawContent = data.postContent || "View this discussion on The Open Dissent.";
-    const cleanContent = escapeHtml(rawContent);
+    const cleanContent = escapeHtml(String(rawContent));
 
     // prepare author ID
     const authorDisplay = data.authorDisplay || "Anonymous User";
@@ -312,21 +321,28 @@ export const sharePost = onRequest(async (req, res) => {
     const contentPreview =
       cleanContent.length > maxLength ? `${cleanContent.slice(0, maxLength)}...` : cleanContent;
 
-    const pageTitle = `@${authorDisplay} on TheOpenDissent.com`;
+    const pageTitle = escapeHtml(`@${authorDisplay} on TheOpenDissent.com`);
     const pageDescription = `“${contentPreview}”`;
 
+    // ids come from the client, so encode them before building any URL
+    const post = encodeURIComponent(postId);
+    const parent = parentId && encodeURIComponent(parentId);
+    const root = rootId && encodeURIComponent(rootId);
+
     // added rootId to shareUrl to maintain metadata on re-shares
-    const shareUrl = `${DOMAIN}/share?s=${postId}${parentId ? `&p=${parentId}` : ""}${rootId ? `&r=${rootId}` : ""}`;
+    const shareUrl = escapeHtml(
+      `${DOMAIN}/share?s=${post}${parent ? `&p=${parent}` : ""}${root ? `&r=${root}` : ""}`,
+    );
 
     // logic to determine the correct app route
-    let appUrl = `${DOMAIN}/post/${postId}`;
+    let appUrl = `${DOMAIN}/post/${post}`;
 
-    if (rootId && parentId) {
+    if (root && parent) {
       // sub-reply deep link
-      appUrl = `${DOMAIN}/post/${rootId}?reply=${parentId}&subreply=${postId}`;
-    } else if (parentId) {
+      appUrl = `${DOMAIN}/post/${root}?reply=${parent}&subreply=${post}`;
+    } else if (parent) {
       // standard reply deep link
-      appUrl = `${DOMAIN}/post/${parentId}?reply=${postId}`;
+      appUrl = `${DOMAIN}/post/${parent}?reply=${post}`;
     }
 
     const html = `
@@ -358,7 +374,7 @@ export const sharePost = onRequest(async (req, res) => {
       <body>
         <p>Redirecting to discussion...</p>
         <script>
-          window.location.href = "${appUrl}";
+          window.location.href = ${toScriptString(appUrl)};
         </script>
       </body>
       </html>
