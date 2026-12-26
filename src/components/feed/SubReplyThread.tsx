@@ -45,6 +45,7 @@ export const SubReplyThread = ({
   const [shouldScroll, setShouldScroll] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const handledUrlTarget = useRef<string | null>(null);
   const scrollTimer = useRef<number | undefined>(undefined);
   const cleanUrlTimer = useRef<number | undefined>(undefined);
 
@@ -58,19 +59,25 @@ export const SubReplyThread = ({
   );
 
   // Determine the final ID we need to find/highlight
-  // It's either the URL target or the fresh reply target (if the parent matches)
+  // It's either the fresh reply target (if the parent matches) or the URL target
   const effectiveSubTargetId =
-    targetSubReplyId ||
-    (activeTarget?.parentId === parentReply.id ? activeTarget.id : null);
+    (activeTarget?.parentId === parentReply.id ? activeTarget.id : null) ||
+    targetSubReplyId;
 
   // Trigger expansion and loading if a target exists
   useEffect(() => {
     if (effectiveSubTargetId) {
+      // the URL target becomes effective again once a fresh reply is cleared,
+      // but it should only be scrolled to once
+      if (effectiveSubTargetId === targetSubReplyId) {
+        if (handledUrlTarget.current === targetSubReplyId) return;
+        handledUrlTarget.current = effectiveSubTargetId;
+      }
       setExpanded(true);
       setTopLimit(2);
       setShouldScroll(true);
     }
-  }, [effectiveSubTargetId]);
+  }, [effectiveSubTargetId, targetSubReplyId]);
 
   const collapse = () => setExpanded(false);
 
