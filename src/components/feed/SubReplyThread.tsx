@@ -45,28 +45,45 @@ export const SubReplyThread = ({
   const [shouldScroll, setShouldScroll] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const handledUrlTarget = useRef<string | null>(null);
+  const scrollTimer = useRef<number | undefined>(undefined);
+  const cleanUrlTimer = useRef<number | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      clearTimeout(scrollTimer.current);
+      clearTimeout(cleanUrlTimer.current);
+    },
+    [],
+  );
 
   // Determine the final ID we need to find/highlight
-  // It's either the URL target or the fresh reply target (if the parent matches)
+  // It's either the fresh reply target (if the parent matches) or the URL target
   const effectiveSubTargetId =
-    targetSubReplyId ||
-    (activeTarget?.parentId === parentReply.id ? activeTarget.id : null);
+    (activeTarget?.parentId === parentReply.id ? activeTarget.id : null) ||
+    targetSubReplyId;
 
   // Trigger expansion and loading if a target exists
   useEffect(() => {
     if (effectiveSubTargetId) {
+      // the URL target becomes effective again once a fresh reply is cleared
+      if (effectiveSubTargetId === targetSubReplyId) {
+        if (handledUrlTarget.current === targetSubReplyId) return;
+        handledUrlTarget.current = effectiveSubTargetId;
+      }
       setExpanded(true);
       setTopLimit(2);
       setShouldScroll(true);
     }
-  }, [effectiveSubTargetId]);
+  }, [effectiveSubTargetId, targetSubReplyId]);
 
   const collapse = () => setExpanded(false);
 
   // Execute scroll once data is loaded
   useEffect(() => {
     if (shouldScroll && subReplies.length > 0 && !loading) {
-      setTimeout(() => {
+      clearTimeout(scrollTimer.current);
+      scrollTimer.current = window.setTimeout(() => {
         const targetEl = effectiveSubTargetId
           ? document.getElementById(`subreply-${effectiveSubTargetId}`)
           : null;
@@ -76,9 +93,11 @@ export const SubReplyThread = ({
 
           // clean up the URL only if we just satisfied a deep link
           if (targetSubReplyId) {
-            setTimeout(() => {
+            clearTimeout(cleanUrlTimer.current);
+            cleanUrlTimer.current = window.setTimeout(() => {
               const newUrl = window.location.pathname;
-              window.history.replaceState(null, "", newUrl);
+              // the Back button relies on the router's history state
+              window.history.replaceState(window.history.state, "", newUrl);
             }, 1000);
           }
 
