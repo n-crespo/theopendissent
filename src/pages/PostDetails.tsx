@@ -114,8 +114,7 @@ export const PostDetails = () => {
   const scrollTargetId = highlightSubReplyId ? null : highlightReplyId;
   const isScrollTargetLoaded = replies.some((r) => r.id === scrollTargetId);
 
-  // depends on the target being loaded rather than on the list itself, so later
-  // list changes don't scroll back to it
+  // not keyed on `replies`, or every list change would scroll back to the target
   useEffect(() => {
     if (!isScrollTargetLoaded) return;
 
@@ -125,10 +124,9 @@ export const PostDetails = () => {
       if (!element) return;
       element.scrollIntoView({ behavior: "smooth", block: "center" });
 
-      // Clean up URL after successful scroll
       cleanUrlTimer = window.setTimeout(() => {
         const newUrl = window.location.pathname;
-        // keep the router's history state, the Back button relies on it
+        // the Back button relies on the router's history state
         window.history.replaceState(window.history.state, "", newUrl);
       }, 1000);
     }, 300);

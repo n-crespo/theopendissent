@@ -49,7 +49,6 @@ export const SubReplyThread = ({
   const scrollTimer = useRef<number | undefined>(undefined);
   const cleanUrlTimer = useRef<number | undefined>(undefined);
 
-  // don't scroll or rewrite the URL after leaving the page
   useEffect(
     () => () => {
       clearTimeout(scrollTimer.current);
@@ -67,8 +66,7 @@ export const SubReplyThread = ({
   // Trigger expansion and loading if a target exists
   useEffect(() => {
     if (effectiveSubTargetId) {
-      // the URL target becomes effective again once a fresh reply is cleared,
-      // but it should only be scrolled to once
+      // the URL target becomes effective again once a fresh reply is cleared
       if (effectiveSubTargetId === targetSubReplyId) {
         if (handledUrlTarget.current === targetSubReplyId) return;
         handledUrlTarget.current = effectiveSubTargetId;
@@ -98,7 +96,7 @@ export const SubReplyThread = ({
             clearTimeout(cleanUrlTimer.current);
             cleanUrlTimer.current = window.setTimeout(() => {
               const newUrl = window.location.pathname;
-              // keep the router's history state, the Back button relies on it
+              // the Back button relies on the router's history state
               window.history.replaceState(window.history.state, "", newUrl);
             }, 1000);
           }
