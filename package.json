@@ -19,7 +19,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:all": "vitest run tests/",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:all": "vitest run --no-file-parallelism tests/",
     "test": "firebase emulators:exec --only database,auth --project=the-open-dissent-prod \"pnpm test:all\"",
     "test:rules": "firebase emulators:exec --only database,auth --project=the-open-dissent-prod \"vitest run tests/database.rules.test.ts\"",
     "test:integration": "firebase emulators:exec --only database,auth --project=the-open-dissent-prod \"vitest run tests/integration.test.ts\"",
@@ -48,6 +49,7 @@
     "firebase-tools": "^15.38.1",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }

@@ -1,32 +1,19 @@
-name: Integration Tests
+name: Tests
 
+# Pushes to main run this through tests-main.yaml or deploy-backend.yml.
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "src/lib/updateBuilders.ts"
-      - "src/lib/firebase.ts"
-      - "tests/integration.test.ts"
-      - ".github/workflows/test-integration.yaml"
-      - "package.json"
-      - "pnpm-lock.yaml"
-  push:
-    branches: [main]
-    paths:
-      - "src/lib/updateBuilders.ts"
-      - "src/lib/firebase.ts"
-      - "tests/integration.test.ts"
-      - ".github/workflows/test-integration.yaml"
-      - "package.json"
-      - "pnpm-lock.yaml"
+  workflow_call:
   workflow_dispatch:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+permissions:
+  contents: read
 
 jobs:
-  test-integration:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
 
@@ -54,4 +41,5 @@ jobs:
             ${{ runner.os }}-firebase-emulators-
 
       - run: pnpm install
-      - run: pnpm run test:integration
+      - run: pnpm test
+      - run: pnpm typecheck
