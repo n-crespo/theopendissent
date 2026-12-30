@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { sharePost } from "../functions/index.js";
 
@@ -37,10 +38,13 @@ const seed = async (path: string, value: unknown) => {
 
 /** Calls the exported handler and returns what it sent or redirected to. */
 const requestShare = async (query: Record<string, unknown>) => {
-  const result: { html?: string; redirect?: string } = {};
+  const result: { html?: string; redirect?: string; csp?: string } = {};
   const res = {
     on: () => res,
-    set: () => res,
+    set: (name: string, value: string) => {
+      if (name === "Content-Security-Policy") result.csp = value;
+      return res;
+    },
     send: (html: string) => void (result.html = html),
     redirect: (url: string) => void (result.redirect = url),
   };
@@ -224,5 +228,15 @@ describe("sharePost", () => {
 
     expect(html).not.toContain("<b data-probe");
     expect(meta(html, "og:url")).toBe(`${SITE}/share?s=post1`);
+  });
+
+  it("sends a policy that allows only its own script", async () => {
+    const { html, csp } = await requestShare({ s: "post1" });
+    const script = html?.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+    const hash = createHash("sha256").update(script).digest("base64");
+
+    expect(csp?.split("; ")).toEqual(
+      expect.arrayContaining(["default-src 'none'", `script-src 'sha256-${hash}'`]),
+    );
   });
 });

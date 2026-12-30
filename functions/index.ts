@@ -1,4 +1,5 @@
 require("firebase-functions/logger/compat");
+import { createHash } from "node:crypto";
 import { onValueCreated, onValueDeleted, onValueWritten } from "firebase-functions/v2/database";
 import { onCall, HttpsError, onRequest } from "firebase-functions/v2/https";
 import {
@@ -34,6 +35,16 @@ const getStringParam = (value: unknown): string | undefined => {
 };
 
 const SHARE_REDIRECT_SCRIPT = "window.location.href = document.getElementById('discussion').href;";
+const SHARE_REDIRECT_HASH = createHash("sha256").update(SHARE_REDIRECT_SCRIPT).digest("base64");
+// allows only the redirect script by its hash, so that script can't contain page data
+const SHARE_CSP = [
+  "default-src 'none'",
+  `script-src 'sha256-${SHARE_REDIRECT_HASH}'`,
+  `img-src ${DOMAIN}`,
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join("; ");
 
 /** * Helper: Fetches the metadata from authorLookup to find the owner
  * and the exact path of any content ID.
@@ -380,6 +391,8 @@ export const sharePost = onRequest(async (req, res) => {
       </html>
     `;
 
+    res.set("Content-Security-Policy", SHARE_CSP);
+    res.set("X-Content-Type-Options", "nosniff");
     res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
     res.send(html);
   } catch (error) {
