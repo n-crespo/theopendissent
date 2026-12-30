@@ -432,7 +432,6 @@ describe("Realtime Database rules", () => {
               }),
             );
 
-            // bad author name, bad edit time, unknown field
             for (const bad of [
               { authorDisplay: { first: "A" } },
               { authorDisplay: 42 },
@@ -932,7 +931,7 @@ describe("Realtime Database rules", () => {
         );
 
       it.each(scenarios)(
-        "denies changing the author name of $label",
+        "denies changing or removing the author name of $label",
         async ({ path, lookup }) => {
           // someone else owns the thread, so the identity lock doesn't apply
           for (const s of scenarios) {
@@ -942,8 +941,8 @@ describe("Realtime Database rules", () => {
           const db = userDb(uidCurrent);
           await assertSucceeds(dbUpdate(db, path, { authorDisplay: "Anon" }));
           await assertFails(dbUpdate(db, path, { authorDisplay: "Alice" }));
+          await assertFails(dbUpdate(db, path, { authorDisplay: null }));
 
-          // nor by clearing it first
           await seedField(`${path}/authorDisplay`, null);
           await assertFails(dbUpdate(db, path, { authorDisplay: "Alice" }));
         },
