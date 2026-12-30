@@ -1,4 +1,5 @@
 require("firebase-functions/logger/compat");
+import { createHash } from "node:crypto";
 import { onValueCreated, onValueDeleted, onValueWritten } from "firebase-functions/v2/database";
 import { onCall, HttpsError, onRequest } from "firebase-functions/v2/https";
 import {
@@ -33,8 +34,17 @@ const getStringParam = (value: unknown): string | undefined => {
   return typeof first === "string" ? first : undefined;
 };
 
-/** Quotes a string for an inline script; "<" could otherwise close the script tag. */
-const toScriptString = (value: string) => JSON.stringify(value).replace(/</g, "\\u003c");
+const SHARE_REDIRECT_SCRIPT = "window.location.href = document.getElementById('discussion').href;";
+const SHARE_REDIRECT_HASH = createHash("sha256").update(SHARE_REDIRECT_SCRIPT).digest("base64");
+// allows only the redirect script by its hash, so that script can't contain page data
+const SHARE_CSP = [
+  "default-src 'none'",
+  `script-src 'sha256-${SHARE_REDIRECT_HASH}'`,
+  `img-src ${DOMAIN}`,
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join("; ");
 
 /** * Helper: Fetches the metadata from authorLookup to find the owner
  * and the exact path of any content ID.
@@ -329,25 +339,20 @@ export const sharePost = onRequest(async (req, res) => {
     // escape after cutting, so an entity is never cut in half
     const pageDescription = escapeHtml(`“${contentPreview}”`);
 
-    // ids come from the client, so encode them before building any URL
-    const post = encodeURIComponent(postId);
-    const parent = parentId && encodeURIComponent(parentId);
-    const root = rootId && encodeURIComponent(rootId);
-
     // added rootId to shareUrl to maintain metadata on re-shares
-    const shareUrl = escapeHtml(
-      `${DOMAIN}/share?s=${post}${parent ? `&p=${parent}` : ""}${root ? `&r=${root}` : ""}`,
-    );
+    const shareUrl = new URL("/share", DOMAIN);
+    shareUrl.searchParams.set("s", postId);
+    if (parentId) shareUrl.searchParams.set("p", parentId);
+    if (rootId) shareUrl.searchParams.set("r", rootId);
+    const shareHref = escapeHtml(shareUrl.href);
 
-    // logic to determine the correct app route
-    let appUrl = `${DOMAIN}/post/${post}`;
-
-    if (root && parent) {
-      // sub-reply deep link
-      appUrl = `${DOMAIN}/post/${root}?reply=${parent}&subreply=${post}`;
-    } else if (parent) {
-      // standard reply deep link
-      appUrl = `${DOMAIN}/post/${parent}?reply=${post}`;
+    const pageId = parentId ? rootId || parentId : postId;
+    const appUrl = new URL(`/post/${encodeURIComponent(pageId)}`, DOMAIN);
+    if (rootId && parentId) {
+      appUrl.searchParams.set("reply", parentId);
+      appUrl.searchParams.set("subreply", postId);
+    } else if (parentId) {
+      appUrl.searchParams.set("reply", postId);
     }
 
     const html = `
@@ -360,11 +365,11 @@ export const sharePost = onRequest(async (req, res) => {
         <link rel="icon" href="${DEFAULT_IMAGE}" />
         <link rel="apple-touch-icon" href="${DEFAULT_IMAGE}" />
 
-        <link rel="alternate" type="application/activity+json" href="${shareUrl}" />
+        <link rel="alternate" type="application/activity+json" href="${shareHref}" />
 
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content="The Open Dissent" />
-        <meta property="og:url" content="${shareUrl}" />
+        <meta property="og:url" content="${shareHref}" />
 
         <meta property="og:title" content="${pageTitle}" />
         <meta property="og:description" content="${pageDescription}" />
@@ -380,13 +385,14 @@ export const sharePost = onRequest(async (req, res) => {
       </head>
       <body>
         <p>Redirecting to discussion...</p>
-        <script>
-          window.location.href = ${toScriptString(appUrl)};
-        </script>
+        <a id="discussion" href="${escapeHtml(appUrl.href)}">Continue to discussion</a>
+        <script>${SHARE_REDIRECT_SCRIPT}</script>
       </body>
       </html>
     `;
 
+    res.set("Content-Security-Policy", SHARE_CSP);
+    res.set("X-Content-Type-Options", "nosniff");
     res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
     res.send(html);
   } catch (error) {
