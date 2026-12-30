@@ -8,6 +8,7 @@ pnpm test:all # assumes backend is running locally (pnpm emulate/dev/functions:w
 
 pnpm test:rules # tests database rules
 pnpm test:deletion # tests database deletions
+pnpm test:share # tests the share page
 pnpm test:integration # integration testing
 ```
 
