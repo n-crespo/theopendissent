@@ -19,6 +19,8 @@ const { DB_URL, DB_NAMESPACE } = vi.hoisted(() => {
 const SITE = "https://theopendissent.com";
 
 const MARKUP = `"'><b data-probe>&</b>`;
+// an id can't contain a slash
+const ID_MARKUP = `"'><b data-probe>&\\`;
 const ESCAPED_MARKUP =
   "&quot;&#039;&gt;&lt;b data-probe&gt;&amp;&lt;/b&gt;";
 
@@ -111,6 +113,16 @@ describe("sharePost", () => {
     expect(await requestShare({ s: "missing" })).toEqual({ redirect: SITE });
   });
 
+  it.each([
+    { s: "/" },
+    { s: "post1/" },
+    { s: "/", p: "post1" },
+    { s: "reply1", p: "/" },
+    { s: "post1", r: "/" },
+  ])("redirects home when an id contains a slash: %o", async (query) => {
+    expect(await requestShare(query)).toEqual({ redirect: SITE });
+  });
+
   it("escapes stored text", async () => {
     await seed("posts/markup", {
       postContent: MARKUP,
@@ -144,8 +156,7 @@ describe("sharePost", () => {
   });
 
   it("encodes ids in every position", async () => {
-    // "/" separates database paths, so a key can't contain a closing tag
-    const id = `"'><b data-probe>&\\`;
+    const id = ID_MARKUP;
     const encoded = encodeURIComponent(id);
     const content = { postContent: "Hello" };
     await seed(`posts/${encoded}`, content);
@@ -168,7 +179,7 @@ describe("sharePost", () => {
   });
 
   it("encodes a root id that was not part of the lookup", async () => {
-    const html = await renderShare({ s: "post1", r: `${MARKUP}</script>` });
+    const html = await renderShare({ s: "post1", r: ID_MARKUP });
 
     expect(html).not.toContain("<b data-probe");
     expect(scriptTarget(html)).toBe(`${SITE}/post/post1`);

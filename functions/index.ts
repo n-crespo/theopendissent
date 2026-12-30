@@ -296,7 +296,9 @@ export const sharePost = onRequest(async (req, res) => {
   const parentId = getStringParam(req.query.p);
   const rootId = getStringParam(req.query.r);
 
-  if (!postId) return res.redirect(DOMAIN);
+  // a slash would make the lookup point somewhere other than a single post or reply
+  const hasPath = [postId, parentId, rootId].some((id) => id?.includes("/"));
+  if (!postId || hasPath) return res.redirect(DOMAIN);
 
   try {
     // added rootId to support sub-reply lookups
