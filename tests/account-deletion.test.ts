@@ -101,44 +101,90 @@ describe("Account Deletion Logic (wipeUserData)", () => {
     });
   });
 
-  it("anonymizes content if deletionSettings.deleteContent is false", async () => {
-    const uid = "anon_user";
-    const postId = "anon_post_1";
-
+  /** seeds the database, runs a keep-content deletion, and returns the result */
+  const anonymize = async (uid: string, seedData: Record<string, unknown>) => {
+    let result: any;
     await testEnv.withSecurityRulesDisabled(async (context) => {
-      const db = context.database(`http://127.0.0.1:9000?ns=${DB_NAME}`);
-
-      const seedData = {
-        [`users/${uid}/email`]: "test@test.com",
-        [`users/${uid}/displayName`]: "Real Name",
-        [`users/${uid}/deletionSettings/deleteContent`]: false,
-        [`users/${uid}/posts/${postId}`]: true,
-        [`posts/${postId}`]: {
-          postContent: "Hello world",
-          authorDisplay: "Real Name",
-        },
-      };
-
+      const db = context.database(
+        `http://127.0.0.1:9000?ns=${DB_NAME}`,
+      ) as any;
       await db.ref("/").update(seedData);
+      await wipeUserData(uid, db, false);
+      result = (await db.ref("/").once("value")).val();
+    });
+    return result;
+  };
+
+  it("replaces the name on kept posts, replies and sub-replies", async () => {
+    const uid = "keep_content_user";
+    const item = { postContent: "Hello", authorDisplay: "Real Name" };
+
+    const db = await anonymize(uid, {
+      [`users/${uid}/createdAt`]: 1,
+      [`users/${uid}/email`]: "test@test.com",
+      [`users/${uid}/displayName`]: "Real Name",
+      [`users/${uid}/notifications/notif_1`]: { type: "reply" },
+      [`users/${uid}/posts/p1`]: true,
+      [`users/${uid}/replies/other/r1`]: true,
+      [`users/${uid}/subreplies/other/reply/s1`]: true,
+      "posts/p1": item,
+      "replies/other/r1": item,
+      "subreplies/other/reply/s1": item,
     });
 
-    await testEnv.withSecurityRulesDisabled(async (context) => {
-      const mockAdminDb = context.database(`http://127.0.0.1:9000?ns=${DB_NAME}`) as any;
-      await wipeUserData(uid, mockAdminDb, false);
+    const kept = { postContent: "Hello", authorDisplay: "Anonymous User" };
+    expect(db.posts.p1).toEqual(kept);
+    expect(db.replies.other.r1).toEqual(kept);
+    expect(db.subreplies.other.reply.s1).toEqual(kept);
+
+    // the user node and its indexes stay; the personal data goes
+    expect(db.users[uid]).toEqual({
+      createdAt: 1,
+      posts: { p1: true },
+      replies: { other: { r1: true } },
+      subreplies: { other: { reply: { s1: true } } },
+    });
+  });
+
+  it("leaves anonymous items and other people's content unchanged", async () => {
+    const uid = "mixed_user";
+    const anonymous = { postContent: "Hi", authorDisplay: "Anonymous User" };
+    const unnamed = { postContent: "Old post without a name" };
+    const content = {
+      posts: {
+        anon: anonymous,
+        unnamed,
+        someone_else: { postContent: "Hi", authorDisplay: "Other Person" },
+      },
+      replies: { other: { anon: anonymous } },
+      subreplies: { other: { reply: { anon: anonymous } } },
+    };
+
+    const db = await anonymize(uid, {
+      [`users/${uid}/posts`]: { anon: true, unnamed: true },
+      [`users/${uid}/replies/other/anon`]: true,
+      [`users/${uid}/subreplies/other/reply/anon`]: true,
+      ...content,
     });
 
-    await testEnv.withSecurityRulesDisabled(async (context) => {
-      const db = context.database(`http://127.0.0.1:9000?ns=${DB_NAME}`);
+    expect(db.posts.anon).toEqual(anonymous);
+    expect(db.posts.unnamed).toEqual(unnamed);
+    expect(db.posts.someone_else).toEqual(content.posts.someone_else);
+    expect(db.replies.other.anon).toEqual(anonymous);
+    expect(db.subreplies.other.reply.anon).toEqual(anonymous);
+  });
 
-      const userSnap = await db.ref(`users/${uid}`).once("value");
-      expect(userSnap.exists()).toBe(true);
-      expect(userSnap.val().email).toBeUndefined(); // or null, but JS val() skips nulls
-      expect(userSnap.val().displayName).toBe("[Deleted User]");
-      expect(userSnap.val().deletionSettings).toBeUndefined();
+  it("does not recreate content that is already gone", async () => {
+    const uid = "stale_index_user";
 
-      const postSnap = await db.ref(`posts/${postId}`).once("value");
-      expect(postSnap.exists()).toBe(true);
-      expect(postSnap.val().authorDisplay).toBe("[Deleted User]");
+    const db = await anonymize(uid, {
+      [`users/${uid}/posts/gone`]: true,
+      [`users/${uid}/replies/other/gone`]: true,
+      [`users/${uid}/subreplies/other/reply/gone`]: true,
     });
+
+    expect(db.posts?.gone).toBeUndefined();
+    expect(db.replies?.other?.gone).toBeUndefined();
+    expect(db.subreplies?.other?.reply?.gone).toBeUndefined();
   });
 });

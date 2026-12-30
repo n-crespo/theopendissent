@@ -364,6 +364,7 @@ export const FeedItem = memo(
   (p, n) =>
     p.item.id === n.item.id &&
     p.item.postContent === n.item.postContent &&
+    p.item.authorDisplay === n.item.authorDisplay &&
     p.item.replyCount === n.item.replyCount &&
     p.item.editedAt === n.item.editedAt &&
     // pending server timestamp -> real number must reach usePostActions so

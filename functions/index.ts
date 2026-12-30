@@ -496,6 +496,8 @@ export const onSubReplyCreatedNotification = onValueCreated(
   },
 );
 
+const ANONYMOUS_NAME = "Anonymous User";
+
 export const wipeUserData = async (uid: string, db: Database, deleteContent: boolean = true) => {
   const userSnap = await db.ref(`users/${uid}`).once("value");
   const userData = userSnap.val();
@@ -540,38 +542,41 @@ export const wipeUserData = async (uid: string, db: Database, deleteContent: boo
   } else {
     console.log(`Anonymizing content for user ${uid}...`);
 
-    // Scub PII from the user profile but keep the node and indexes intact
+    // Scrub PII from the user profile but keep the node and indexes intact
     updates[`users/${uid}/email`] = null;
-    updates[`users/${uid}/displayName`] = "[Deleted User]";
-    updates[`users/${uid}/deletionSettings`] = null;
+    updates[`users/${uid}/displayName`] = null;
+    updates[`users/${uid}/notifications`] = null;
 
-    // Anonymize all posts
-    if (userData.posts) {
-      Object.keys(userData.posts).forEach((postId) => {
-        updates[`posts/${postId}/authorDisplay`] = "[Deleted User]";
+    const contentPaths: string[] = [];
+
+    Object.keys(userData.posts ?? {}).forEach((postId) => {
+      contentPaths.push(`posts/${postId}`);
+    });
+
+    Object.entries(userData.replies ?? {}).forEach(([postId, replies]) => {
+      Object.keys(replies as object).forEach((replyId) => {
+        contentPaths.push(`replies/${postId}/${replyId}`);
       });
-    }
+    });
 
-    // Anonymize all replies
-    if (userData.replies) {
-      Object.entries(userData.replies).forEach(([postId, replies]) => {
-        Object.keys(replies as object).forEach((replyId) => {
-          updates[`replies/${postId}/${replyId}/authorDisplay`] = "[Deleted User]";
+    Object.entries(userData.subreplies ?? {}).forEach(([postId, replyGroup]) => {
+      Object.entries(replyGroup as object).forEach(([replyId, subReplies]) => {
+        Object.keys(subReplies as object).forEach((subReplyId) => {
+          contentPaths.push(`subreplies/${postId}/${replyId}/${subReplyId}`);
         });
       });
-    }
+    });
 
-    // Anonymize all sub-replies
-    if (userData.subreplies) {
-      Object.entries(userData.subreplies).forEach(([postId, replyGroup]) => {
-        Object.entries(replyGroup as object).forEach(([replyId, subReplies]) => {
-          Object.keys(subReplies as object).forEach((subReplyId) => {
-            updates[`subreplies/${postId}/${replyId}/${subReplyId}/authorDisplay`] =
-              "[Deleted User]";
-          });
-        });
-      });
-    }
+    // Only touch items that show a name. Anonymous ones must not change, and writing to an item
+    // that no longer exists would create an empty one.
+    await Promise.all(
+      contentPaths.map(async (path) => {
+        const snap = await db.ref(`${path}/authorDisplay`).once("value");
+        if (snap.exists() && snap.val() !== ANONYMOUS_NAME) {
+          updates[`${path}/authorDisplay`] = ANONYMOUS_NAME;
+        }
+      }),
+    );
   }
 
   const keysToUpdate = Object.keys(updates);
