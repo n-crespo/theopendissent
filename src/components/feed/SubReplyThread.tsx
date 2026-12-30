@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Post } from "../../types";
 import { subscribeToSubRepliesWithGap } from "../../lib/firebase";
 import { FeedItem } from "./FeedItem";
-import { ErrorBoundary } from "../ui/ErrorBoundary";
+import { isDisplayable } from "../../utils";
 import { useOutletContext, useNavigationType } from "react-router-dom";
 
 const PAGE_SIZE = 3;
@@ -214,7 +214,7 @@ export const SubReplyThread = ({
                         id={`subreply-${sr.id}`}
                         className="flex flex-col empty:hidden"
                       >
-                        <ErrorBoundary resetKey={sr}>
+                        {isDisplayable(sr) && (
                           <motion.div
                             layout
                             initial={
@@ -232,7 +232,7 @@ export const SubReplyThread = ({
                               onReply={onReply}
                             />
                           </motion.div>
-                        </ErrorBoundary>
+                        )}
 
                         {isEndOfTop && (
                           <div className="flex justify-center pt-2">

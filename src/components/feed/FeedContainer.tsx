@@ -4,6 +4,7 @@ import { useFeedSort } from "../../context/FeedSortContext";
 import { getPostById } from "../../lib/firebase";
 import { toast } from "../../lib/toast";
 import { Post } from "../../types";
+import { isDisplayable } from "../../utils";
 import { FeedList } from "./FeedList";
 import { useOutletContext } from "react-router-dom";
 
@@ -88,11 +89,15 @@ export const FeedContainer = () => {
     }
   }, [loading, loadMore]);
 
-  // prevent the highlighted post from appearing twice in the list
-  const filteredPosts = useMemo(() => {
-    if (!highlightedPost) return posts;
-    return posts.filter((p: Post) => p.id !== highlightedPost.id);
-  }, [posts, highlightedPost]);
+  // prevent the highlighted post from appearing twice in the list. broken posts
+  // are only dropped here because usePosts counts them to know if there are more
+  const filteredPosts = useMemo(
+    () =>
+      posts.filter(
+        (p: Post) => p.id !== highlightedPost?.id && isDisplayable(p),
+      ),
+    [posts, highlightedPost],
+  );
 
   return (
     <FeedList

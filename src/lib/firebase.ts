@@ -103,7 +103,7 @@ import {
   buildDeleteUpdates,
   buildEditUpdates,
 } from "./updateBuilders.ts";
-import { isWithinEditWindow } from "../utils.ts";
+import { isDisplayable, isWithinEditWindow } from "../utils.ts";
 
 /**
  * creates a new post, reply, or sub-reply.
@@ -188,9 +188,10 @@ export const deletePost = async (
 };
 
 /**
- * Fetches a single post, reply, or sub-reply by its id.
+ * Fetches a single post, reply, or sub-reply by its id, even if it can't be
+ * displayed.
  */
-export const getPostById = async (
+const fetchPost = async (
   postId: string,
   parentPostId?: string,
   parentReplyId?: string,
@@ -216,9 +217,20 @@ export const getPostById = async (
 
     return null;
   } catch (error) {
-    console.error("error in getPostById:", error);
+    console.error("error in fetchPost:", error);
     return null;
   }
+};
+
+/**
+ * Fetches a single post, reply, or sub-reply by its id. Null if it is missing
+ * or can't be displayed.
+ */
+export const getPostById = async (
+  ...ids: Parameters<typeof fetchPost>
+): Promise<Post | null> => {
+  const post = await fetchPost(...ids);
+  return post && isDisplayable(post) ? post : null;
 };
 
 /**
@@ -240,15 +252,8 @@ export const subscribeToPost = (
   const postRef = ref(db, path);
 
   return onValue(postRef, (snapshot) => {
-    if (snapshot.exists()) {
-      const data = snapshot.val();
-      callback({
-        id: postId,
-        ...data,
-      });
-    } else {
-      callback(null);
-    }
+    const post = snapshot.exists() ? { id: postId, ...snapshot.val() } : null;
+    callback(post && isDisplayable(post) ? post : null);
   });
 };
 
@@ -275,6 +280,7 @@ export const subscribeToReplies = (
         ...val,
         replyCount: val.replyCount || 0,
       }))
+      .filter(isDisplayable)
       .sort(
         (a, b) =>
           getSortableTimestamp(b.timestamp) - getSortableTimestamp(a.timestamp),
@@ -505,6 +511,7 @@ export const getUserActivity = async (
     if (!snapshot.exists()) return [];
 
     const data = snapshot.val();
+    // only for posts that are gone, not ones that just can't be displayed
     const deadReceipts: Record<string, null> = {};
     const tasks: Promise<Post | null>[] = [];
 
@@ -512,7 +519,7 @@ export const getUserActivity = async (
       Object.keys(data).forEach((id) => {
         tasks.push(
           (async () => {
-            const post = await getPostById(id);
+            const post = await fetchPost(id);
             if (!post) deadReceipts[`users/${userId}/posts/${id}`] = null;
             return post;
           })(),
@@ -523,7 +530,7 @@ export const getUserActivity = async (
         Object.keys(replies as object).forEach((id) => {
           tasks.push(
             (async () => {
-              const reply = await getPostById(id, parentId);
+              const reply = await fetchPost(id, parentId);
               if (!reply) {
                 deadReceipts[`users/${userId}/replies/${parentId}/${id}`] =
                   null;
@@ -543,7 +550,7 @@ export const getUserActivity = async (
             Object.keys(subReplies as object).forEach((id) => {
               tasks.push(
                 (async () => {
-                  const subReply = await getPostById(id, postId, replyId);
+                  const subReply = await fetchPost(id, postId, replyId);
                   if (!subReply) {
                     deadReceipts[
                       `users/${userId}/subreplies/${postId}/${replyId}/${id}`
@@ -571,7 +578,7 @@ export const getUserActivity = async (
     }
 
     return results
-      .filter((p): p is Post => p !== null)
+      .filter((p): p is Post => p !== null && isDisplayable(p))
       .sort((a, b) => Number(b.timestamp) - Number(a.timestamp));
   } catch (error) {
     console.error(`error fetching ${filter}:`, error);

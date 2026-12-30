@@ -34,7 +34,6 @@ import { OrgCards } from "./components/layout/OrgCards";
 import { BottomTabs } from "./components/layout/BottomTabs";
 import { Post } from "./types/index";
 import { ComposeModal } from "./components/feed/ComposeModal";
-import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { Toaster } from "./components/ui/Toaster";
 import { IS_PREVIEW_AUTH } from "./lib/previewAuth";
 
@@ -179,24 +178,18 @@ function Layout() {
 
       <GlobalModal />
       <Toaster />
-      {/* quotes the post being replied to, so bad data can reach it too */}
-      <ErrorBoundary
-        resetKey={isComposeOpen}
-        onError={() => setIsComposeOpen(false)}
-      >
-        <ComposeModal
-          isOpen={isComposeOpen}
-          onClose={() => {
-            handleOpenCompose(false);
-            setActiveReplyTo(null);
-          }}
-          parentPost={activeParent}
-          parentReply={activeReplyTo}
-          onSuccess={(newId, parentId) =>
-            setActiveTarget({ id: newId, parentId })
-          }
-        />
-      </ErrorBoundary>
+      <ComposeModal
+        isOpen={isComposeOpen}
+        onClose={() => {
+          handleOpenCompose(false);
+          setActiveReplyTo(null);
+        }}
+        parentPost={activeParent}
+        parentReply={activeReplyTo}
+        onSuccess={(newId, parentId) =>
+          setActiveTarget({ id: newId, parentId })
+        }
+      />
     </div>
   );
 }

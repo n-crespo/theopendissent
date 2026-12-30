@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FeedItem } from "../components/feed/FeedItem";
 import { ProfileReplyItem } from "../components/feed/ProfileReplyItem";
 import { FeedItemSkeleton } from "../components/ui/FeedItemSkeleton";
-import { ErrorBoundary } from "../components/ui/ErrorBoundary";
 import { GlassToggle } from "../components/ui/GlassToggle";
 import { useAuth } from "../context/AuthContext";
 import { useUserActivity } from "../hooks/useUserActivity";
@@ -100,14 +99,12 @@ export const Profile = () => {
                 </p>
               ) : (
                 posts.map((item) => (
-                  <div key={item.id} className="empty:hidden">
-                    <ErrorBoundary resetKey={item}>
-                      {filter === "replies" ? (
-                        <ProfileReplyItem reply={item} />
-                      ) : (
-                        <FeedItem item={item} isReply={!!item.parentPostId} />
-                      )}
-                    </ErrorBoundary>
+                  <div key={item.id}>
+                    {filter === "replies" ? (
+                      <ProfileReplyItem reply={item} />
+                    ) : (
+                      <FeedItem item={item} isReply={!!item.parentPostId} />
+                    )}
                   </div>
                 ))
               )}

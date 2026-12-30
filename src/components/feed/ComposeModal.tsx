@@ -12,7 +12,6 @@ import {
   STANCE_VALUES,
   formatStance,
   getStanceLabel,
-  getAuthorName,
 } from "../../utils";
 import { Badge } from "../ui/Badge";
 
@@ -275,9 +274,15 @@ export const ComposeModal = ({
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-xs font-semibold text-stone-500">
                       Replying to{" "}
-                      {getAuthorName(
-                        (isSubReply ? parentReply : parentPost)?.authorDisplay,
-                      )}
+                      {isSubReply
+                        ? parentReply?.authorDisplay &&
+                          parentReply.authorDisplay !== "Anonymous User"
+                          ? parentReply.authorDisplay
+                          : "Anonymous User"
+                        : parentPost?.authorDisplay &&
+                            parentPost.authorDisplay !== "Anonymous User"
+                          ? parentPost.authorDisplay
+                          : "Anonymous User"}
                       ...
                     </span>
                   </div>

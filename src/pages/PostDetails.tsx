@@ -14,10 +14,8 @@ import { FeedItem } from "../components/feed/FeedItem";
 import { SubReplyThread } from "../components/feed/SubReplyThread";
 import { useAuth } from "../context/AuthContext";
 import { Post } from "../types";
-import { getAuthorName } from "../utils";
-import { FeedItemSkeleton } from "../components/ui/FeedItemSkeleton";
-import { ErrorBoundary } from "../components/ui/ErrorBoundary";
 import { toast } from "../lib/toast";
+import { FeedItemSkeleton } from "../components/ui/FeedItemSkeleton";
 import { ComposeTrigger } from "../components/feed/ComposeTrigger";
 
 let isInitialMount = true;
@@ -158,7 +156,10 @@ export const PostDetails = () => {
     }
   };
 
-  const postAuthor = getAuthorName(livePost?.authorDisplay);
+  const postAuthor =
+    livePost?.authorDisplay && livePost.authorDisplay !== "Anonymous User"
+      ? livePost.authorDisplay
+      : "Anonymous User";
 
   return (
     <div className="flex flex-col gap-y-6">
@@ -187,20 +188,12 @@ export const PostDetails = () => {
           {showPostSkeleton ? (
             <FeedItemSkeleton />
           ) : livePost ? (
-            <ErrorBoundary
-              resetKey={livePost}
-              onError={() => {
-                toast.error("Couldn't open that post.");
-                navigate("/", { replace: true });
-              }}
-            >
-              <FeedItem
-                item={livePost}
-                disableClick={true}
-                isReply={false}
-                onDiscuss={() => setIsComposeOpen(true)}
-              />
-            </ErrorBoundary>
+            <FeedItem
+              item={livePost}
+              disableClick={true}
+              isReply={false}
+              onDiscuss={() => setIsComposeOpen(true)}
+            />
           ) : null}
         </section>
 
@@ -238,34 +231,31 @@ export const PostDetails = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="empty:hidden"
                 >
-                  <ErrorBoundary resetKey={reply}>
-                    <FeedItem
-                      item={reply}
-                      isReply={true}
-                      highlighted={
-                        highlightReplyId === reply.id && !highlightSubReplyId
-                      }
-                      onReply={() => {
-                        setActiveReplyTo(reply);
-                        setIsComposeOpen(true);
-                      }}
-                    />
-                    <SubReplyThread
-                      parentPostId={postId!}
-                      parentReply={reply}
-                      targetSubReplyId={
-                        highlightReplyId === reply.id ? highlightSubReplyId : null
-                      }
-                      recentlyRepliedToId={recentlyRepliedToId}
-                      setRecentlyRepliedToId={setRecentlyRepliedToId}
-                      onReply={() => {
-                        setActiveReplyTo(reply);
-                        setIsComposeOpen(true);
-                      }}
-                    />
-                  </ErrorBoundary>
+                  <FeedItem
+                    item={reply}
+                    isReply={true}
+                    highlighted={
+                      highlightReplyId === reply.id && !highlightSubReplyId
+                    }
+                    onReply={() => {
+                      setActiveReplyTo(reply);
+                      setIsComposeOpen(true);
+                    }}
+                  />
+                  <SubReplyThread
+                    parentPostId={postId!}
+                    parentReply={reply}
+                    targetSubReplyId={
+                      highlightReplyId === reply.id ? highlightSubReplyId : null
+                    }
+                    recentlyRepliedToId={recentlyRepliedToId}
+                    setRecentlyRepliedToId={setRecentlyRepliedToId}
+                    onReply={() => {
+                      setActiveReplyTo(reply);
+                      setIsComposeOpen(true);
+                    }}
+                  />
                 </motion.div>
               ))
             )}

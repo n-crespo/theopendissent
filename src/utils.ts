@@ -1,3 +1,5 @@
+import type { Post } from "./types/index.ts";
+
 /**
  * Shuffle an array in place
  */
@@ -19,11 +21,8 @@ export function shuffleArray<T>(array: T[]): T[] {
 /**
  * Converts a past Date object into a human-readable "time ago" string.
  * ex. "3 hours ago", "yesterday", "5 months ago".
- * Returns "" for an invalid date, which Intl would otherwise throw on.
  */
 export function timeAgo(date: Date, locale: string = "en"): string {
-  if (Number.isNaN(date.getTime())) return "";
-
   const now = new Date();
   const diffInMilliseconds = now.getTime() - date.getTime();
   const diffInSeconds = Math.floor(diffInMilliseconds / 1000);
@@ -72,14 +71,18 @@ export function timeAgo(date: Date, locale: string = "en"): string {
   return rtf.format(0 - value, unit);
 }
 
-const ANONYMOUS_NAME = "Anonymous User";
-/** Keep in sync with the `authorDisplay` limit in database.rules.json. */
-const MAX_AUTHOR_NAME_LENGTH = 100;
+const isValidDate = (date: unknown) =>
+  !Number.isNaN(new Date((date ?? 0) as number).getTime());
 
-export const getAuthorName = (authorDisplay: unknown): string =>
-  typeof authorDisplay === "string" && authorDisplay
-    ? authorDisplay.slice(0, MAX_AUTHOR_NAME_LENGTH)
-    : ANONYMOUS_NAME;
+/**
+ * False for a post whose data would crash the page. The database rules refuse
+ * such data, but they only check new writes.
+ */
+export const isDisplayable = (post: Post): boolean =>
+  typeof (post.postContent ?? "") === "string" &&
+  typeof (post.authorDisplay ?? "") === "string" &&
+  isValidDate(post.timestamp) &&
+  isValidDate(post.editedAt);
 
 export const formatCompactNumber = (number: number) => {
   return Intl.NumberFormat("en-US", {
