@@ -172,16 +172,24 @@ describe("sharePost", () => {
     await seed(`subreplies/${encoded}/${encoded}/${encoded}`, content);
 
     const pages = [
-      [{ s: id }, `/post/${encoded}`],
-      [{ s: id, p: id }, `/post/${encoded}?reply=${encoded}`],
+      [{ s: id }, `?s=${encoded}`, `/post/${encoded}`],
+      [
+        { s: id, p: id },
+        `?s=${encoded}&amp;p=${encoded}`,
+        `/post/${encoded}?reply=${encoded}`,
+      ],
       [
         { s: id, p: id, r: id },
+        `?s=${encoded}&amp;p=${encoded}&amp;r=${encoded}`,
         `/post/${encoded}?reply=${encoded}&subreply=${encoded}`,
       ],
     ] as const;
-    for (const [query, app] of pages) {
+    for (const [query, share, app] of pages) {
       const html = await renderShare(query);
       expect(html).not.toContain("<b data-probe");
+      expect(meta(html, "og:url")).toBe(
+        `${SITE}/share${share}`.replaceAll("'", "&#039;"),
+      );
       expect(scriptTarget(html)).toBe(`${SITE}${app}`);
     }
   });
