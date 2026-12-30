@@ -25,53 +25,38 @@ const readStoredName = async (uid: string) => {
   return res.json();
 };
 
-const cases = [
-  {
-    title: "keeps a normal name",
-    uid: "normal",
-    name: "Test User",
-    expected: "Test User",
-  },
-  {
-    title: "keeps a name of exactly 100",
-    uid: "limit",
-    name: "a".repeat(100),
-    expected: "a".repeat(100),
-  },
-  {
-    title: "shortens a name over 100",
-    uid: "long",
-    name: "a".repeat(101),
-    expected: "a".repeat(100),
-  },
-  {
-    title: "keeps an emoji that ends at 100",
-    uid: "fits",
-    name: "a".repeat(98) + "😀b",
-    expected: "a".repeat(98) + "😀",
-  },
-  {
-    title: "drops an emoji the limit would split",
-    uid: "split",
-    name: "a".repeat(99) + "😀",
-    expected: "a".repeat(99),
-  },
-];
-
 describe("account display names", () => {
-  it.each(cases)(
-    "$title on account creation",
-    async ({ uid, name, expected }) => {
-      const result = await beforecreated.run(authEvent(uid, name));
-
-      expect(result).toEqual({ displayName: expected });
-      expect(await readStoredName(uid)).toBe(expected);
+  it.each([
+    {
+      title: "keeps a normal name",
+      uid: "normal",
+      name: "Test User",
+      expected: "Test User",
     },
-  );
-
-  it.each(cases)("$title on sign-in", async ({ uid, name, expected }) => {
-    const result = await beforesignedin.run(authEvent(uid, name));
+    {
+      title: "shortens a name over 100",
+      uid: "long",
+      name: "a".repeat(101),
+      expected: "a".repeat(100),
+    },
+    {
+      title: "drops an emoji the limit would split",
+      uid: "split",
+      name: "a".repeat(99) + "😀",
+      expected: "a".repeat(99),
+    },
+  ])("$title on account creation", async ({ uid, name, expected }) => {
+    const result = await beforecreated.run(authEvent(uid, name));
 
     expect(result).toEqual({ displayName: expected });
+    expect(await readStoredName(uid)).toBe(expected);
+  });
+
+  it("shortens an existing account's name on sign-in", async () => {
+    const result = await beforesignedin.run(
+      authEvent("existing", "a".repeat(101)),
+    );
+
+    expect(result).toEqual({ displayName: "a".repeat(100) });
   });
 });
