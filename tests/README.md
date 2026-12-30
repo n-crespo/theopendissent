@@ -3,10 +3,9 @@
 ## Usage
 
 ```sh
-pnpm test # starts emulators/backend, runs tests and exits
-pnpm test:all # assumes backend is running locally (pnpm emulate/dev/functions:watch), runs tests and exists
-
-pnpm vitest run tests/share-post.test.ts # runs one file, also needs the backend running
+pnpm test
+pnpm test:no-emulators # assumes backend is running locally (pnpm emulate/dev/functions:watch)
+pnpm vitest run tests/share-post.test.ts # run one test file, also assumes backend is running
 ```
 
 ## Database Security Rules Tests
