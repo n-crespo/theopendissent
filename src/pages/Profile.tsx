@@ -2,9 +2,9 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FeedItem } from "../components/feed/FeedItem";
-import { FeedItemBoundary } from "../components/feed/FeedItemBoundary";
 import { ProfileReplyItem } from "../components/feed/ProfileReplyItem";
 import { FeedItemSkeleton } from "../components/ui/FeedItemSkeleton";
+import { ErrorBoundary } from "../components/ui/ErrorBoundary";
 import { GlassToggle } from "../components/ui/GlassToggle";
 import { useAuth } from "../context/AuthContext";
 import { useUserActivity } from "../hooks/useUserActivity";
@@ -100,16 +100,14 @@ export const Profile = () => {
                 </p>
               ) : (
                 posts.map((item) => (
-                  <div key={item.id}>
-                    {filter === "replies" ? (
-                      <FeedItemBoundary item={item}>
+                  <div key={item.id} className="empty:hidden">
+                    <ErrorBoundary resetKey={item}>
+                      {filter === "replies" ? (
                         <ProfileReplyItem reply={item} />
-                      </FeedItemBoundary>
-                    ) : (
-                      <FeedItemBoundary item={item}>
+                      ) : (
                         <FeedItem item={item} isReply={!!item.parentPostId} />
-                      </FeedItemBoundary>
-                    )}
+                      )}
+                    </ErrorBoundary>
                   </div>
                 ))
               )}

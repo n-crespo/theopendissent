@@ -11,12 +11,13 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { subscribeToPost, subscribeToReplies } from "../lib/firebase";
 import { FeedItem } from "../components/feed/FeedItem";
-import { FeedItemBoundary } from "../components/feed/FeedItemBoundary";
 import { SubReplyThread } from "../components/feed/SubReplyThread";
 import { useAuth } from "../context/AuthContext";
 import { Post } from "../types";
 import { getAuthorName } from "../utils";
 import { FeedItemSkeleton } from "../components/ui/FeedItemSkeleton";
+import { ErrorBoundary } from "../components/ui/ErrorBoundary";
+import { toast } from "../lib/toast";
 import { ComposeTrigger } from "../components/feed/ComposeTrigger";
 
 let isInitialMount = true;
@@ -179,14 +180,20 @@ export const PostDetails = () => {
           {showPostSkeleton ? (
             <FeedItemSkeleton />
           ) : livePost ? (
-            <FeedItemBoundary item={livePost}>
+            <ErrorBoundary
+              resetKey={livePost}
+              onError={() => {
+                toast.error("Couldn't open that post.");
+                navigate("/", { replace: true });
+              }}
+            >
               <FeedItem
                 item={livePost}
                 disableClick={true}
                 isReply={false}
                 onDiscuss={() => setIsComposeOpen(true)}
               />
-            </FeedItemBoundary>
+            </ErrorBoundary>
           ) : null}
         </section>
 
@@ -224,8 +231,9 @@ export const PostDetails = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="empty:hidden"
                 >
-                  <FeedItemBoundary item={reply}>
+                  <ErrorBoundary resetKey={reply}>
                     <FeedItem
                       item={reply}
                       isReply={true}
@@ -237,20 +245,20 @@ export const PostDetails = () => {
                         setIsComposeOpen(true);
                       }}
                     />
-                  </FeedItemBoundary>
-                  <SubReplyThread
-                    parentPostId={postId!}
-                    parentReply={reply}
-                    targetSubReplyId={
-                      highlightReplyId === reply.id ? highlightSubReplyId : null
-                    }
-                    recentlyRepliedToId={recentlyRepliedToId}
-                    setRecentlyRepliedToId={setRecentlyRepliedToId}
-                    onReply={() => {
-                      setActiveReplyTo(reply);
-                      setIsComposeOpen(true);
-                    }}
-                  />
+                    <SubReplyThread
+                      parentPostId={postId!}
+                      parentReply={reply}
+                      targetSubReplyId={
+                        highlightReplyId === reply.id ? highlightSubReplyId : null
+                      }
+                      recentlyRepliedToId={recentlyRepliedToId}
+                      setRecentlyRepliedToId={setRecentlyRepliedToId}
+                      onReply={() => {
+                        setActiveReplyTo(reply);
+                        setIsComposeOpen(true);
+                      }}
+                    />
+                  </ErrorBoundary>
                 </motion.div>
               ))
             )}

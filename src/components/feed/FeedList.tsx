@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LoadingDots } from "../ui/LoadingDots";
 import { FeedItem } from "./FeedItem";
-import { FeedItemBoundary } from "./FeedItemBoundary";
 import { InfoCard } from "./InfoCard";
 import { FeedItemSkeleton } from "../ui/FeedItemSkeleton";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { Post } from "../../types";
 import { useNavigationType } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -94,15 +94,15 @@ export const FeedList = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.28, ease: "easeOut" }}
-              className="w-full"
+              className="w-full empty:hidden"
             >
-              <FeedItemBoundary item={highlightedPost}>
+              <ErrorBoundary resetKey={highlightedPost}>
                 <FeedItem
                   item={highlightedPost}
                   highlighted={true}
                   isReply={!!highlightedPost.parentPostId}
                 />
-              </FeedItemBoundary>
+              </ErrorBoundary>
             </motion.div>
           )}
 
@@ -127,15 +127,19 @@ export const FeedList = ({
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.28, ease: "easeOut" }}
                 // the right column shows the info cards from the wide breakpoint up
-                className={entry.kind === "post" ? "w-full" : "w-full wide:hidden"}
+                className={
+                  entry.kind === "post"
+                    ? "w-full empty:hidden"
+                    : "w-full wide:hidden"
+                }
               >
                 {entry.kind === "post" ? (
-                  <FeedItemBoundary item={entry.post}>
+                  <ErrorBoundary resetKey={entry.post}>
                     <FeedItem
                       item={entry.post}
                       isReply={!!entry.post.parentPostId}
                     />
-                  </FeedItemBoundary>
+                  </ErrorBoundary>
                 ) : (
                   <InfoCard card={entry.card} />
                 )}

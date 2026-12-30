@@ -2,12 +2,12 @@ import { Component, ReactNode } from "react";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
-  fallback: ReactNode;
   /** rendering is retried whenever this value changes */
   resetKey?: unknown;
   onError?: () => void;
 }
 
+/** Renders nothing if its children crash. */
 export class ErrorBoundary extends Component<
   ErrorBoundaryProps,
   { hasError: boolean }
@@ -29,6 +29,6 @@ export class ErrorBoundary extends Component<
   }
 
   render() {
-    return this.state.hasError ? this.props.fallback : this.props.children;
+    return this.state.hasError ? null : this.props.children;
   }
 }

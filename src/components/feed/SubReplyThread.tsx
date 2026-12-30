@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Post } from "../../types";
 import { subscribeToSubRepliesWithGap } from "../../lib/firebase";
 import { FeedItem } from "./FeedItem";
-import { FeedItemBoundary } from "./FeedItemBoundary";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { useOutletContext, useNavigationType } from "react-router-dom";
 
 const PAGE_SIZE = 3;
@@ -212,18 +212,18 @@ export const SubReplyThread = ({
                       <div
                         key={sr.id}
                         id={`subreply-${sr.id}`}
-                        className="flex flex-col"
+                        className="flex flex-col empty:hidden"
                       >
-                        <motion.div
-                          layout
-                          initial={
-                            shouldAnimateInitial ? { opacity: 0 } : false
-                          }
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.2, ease: "easeOut" }}
-                        >
-                          <FeedItemBoundary item={sr}>
+                        <ErrorBoundary resetKey={sr}>
+                          <motion.div
+                            layout
+                            initial={
+                              shouldAnimateInitial ? { opacity: 0 } : false
+                            }
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
+                          >
                             <FeedItem
                               item={sr}
                               isReply={true}
@@ -231,8 +231,8 @@ export const SubReplyThread = ({
                               highlighted={sr.id === targetSubReplyId}
                               onReply={onReply}
                             />
-                          </FeedItemBoundary>
-                        </motion.div>
+                          </motion.div>
+                        </ErrorBoundary>
 
                         {isEndOfTop && (
                           <div className="flex justify-center pt-2">

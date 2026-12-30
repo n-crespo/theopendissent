@@ -181,7 +181,6 @@ function Layout() {
       <Toaster />
       {/* quotes the post being replied to, so bad data can reach it too */}
       <ErrorBoundary
-        fallback={null}
         resetKey={isComposeOpen}
         onError={() => setIsComposeOpen(false)}
       >

@@ -110,10 +110,7 @@ export const usePostActions = (post: Post) => {
       return false;
     }
     openModal("deleteConfirm", {
-      name:
-        typeof post.postContent === "string" && post.postContent
-          ? post.postContent
-          : "this post",
+      name: post.postContent || "this post",
       authorDisplay: post.authorDisplay,
       isThreadAuthor: post.isThreadAuthor,
       onConfirm: runDelete,
