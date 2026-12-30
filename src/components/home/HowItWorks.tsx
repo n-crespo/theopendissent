@@ -1,18 +1,12 @@
-import { useModal } from "../../context/ModalContext";
+import { LINKS } from "../../lib/links";
+
+export const WELCOME_TITLE = "Welcome to The Open Dissent!";
 
 /**
  * The welcome letter from the team, shown in the welcome modal and on About.
  * Written like a letter rather than a post, so it has no avatar.
  */
 export const HowItWorks = () => {
-  const { openModal } = useModal();
-
-  const handleListenClick = () => {
-    setTimeout(() => {
-      openModal("listen");
-    }, 150);
-  };
-
   return (
     <div className="flex flex-col gap-y-3 text-sm text-stone-700">
       <p>
@@ -22,12 +16,14 @@ export const HowItWorks = () => {
       <p>Join any discussion (or start your own!) anonymously (or not) — all are welcome!</p>
       <p>
         And keep an eye out for{" "}
-        <button
-          onClick={handleListenClick}
-          className="font-semibold text-logo-blue hover:underline cursor-pointer"
+        <a
+          href={LINKS.spotify}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-logo-blue hover:underline"
         >
           our podcast
-        </button>{" "}
+        </a>{" "}
         where we invite dissenters (like you!) to a live, in-person discussion!
       </p>
       <p>

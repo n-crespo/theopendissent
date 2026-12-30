@@ -16,13 +16,10 @@ export const ConfirmDeleteModal = ({
   onClose,
 }: ConfirmDeleteModalProps) => {
   return (
-    <div
-      className="p-[clamp(1.25rem,4vw,1.5rem)] flex flex-col items-center bg-white"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <h3 className="text-xl font-semibold text-stone-900 tracking-tight text-center mb-3 leading-snug">
+    <div className="flex flex-col">
+      <h2 className="text-xl font-semibold mb-6 text-stone-900 text-center">
         Delete this post?
-      </h3>
+      </h2>
 
       <div className="w-full bg-white rounded-card p-4 mb-6 flex flex-col border border-stone-200 shadow-sm">
         <div className="flex items-center gap-x-3 mb-3">
@@ -50,13 +47,13 @@ export const ConfirmDeleteModal = ({
         </div>
       </div>
 
-      <p className="text-sm text-stone-500 text-center mb-8 px-4 leading-relaxed">
+      <p className="text-sm text-stone-500 text-center mb-6 leading-relaxed">
         This action is permanent and cannot be undone.
       </p>
 
       <div className="w-full flex flex-col gap-2">
         <button
-          className="inline-flex w-full items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-white cursor-pointer transition-all active:scale-95 bg-logo-red hover:brightness-110"
+          className="inline-flex w-full items-center justify-center rounded-full bg-logo-red px-4 py-2.5 text-sm font-semibold text-white cursor-pointer transition-colors hover:bg-danger"
           onClick={() => {
             onConfirm();
             onClose();
@@ -66,7 +63,7 @@ export const ConfirmDeleteModal = ({
         </button>
 
         <button
-          className="w-full rounded-full px-4 py-3 text-sm font-semibold text-stone-400 transition-colors hover:bg-stone-50 hover:text-stone-600"
+          className="w-full rounded-full px-4 py-2 text-sm font-semibold text-stone-600 transition-colors hover:bg-stone-100"
           onClick={onClose}
         >
           Nevermind, keep it

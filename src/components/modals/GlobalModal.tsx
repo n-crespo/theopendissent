@@ -4,9 +4,7 @@ import { SignInModal } from "./SignInModal";
 import { InstallPwaModal } from "./InstallPwaModal";
 import { SignOutModal } from "./SignOutModal";
 import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
-import { ListenModal } from "./ListenModal";
 import { useEffect } from "react";
-import { FollowUsModal } from "./FollowUsModal";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { InfoModal } from "./InfoModal";
 
@@ -89,8 +87,6 @@ export const GlobalModal = () => {
                     onClose={closeModal}
                   />
                 )}
-                {modal.type === "listen" && <ListenModal />}
-                {modal.type === "followUs" && <FollowUsModal />}
                 {modal.type === "info" && <InfoModal />}
               </div>
             </motion.div>

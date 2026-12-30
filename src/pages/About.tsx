@@ -1,4 +1,4 @@
-import { HowItWorks } from "../components/home/HowItWorks";
+import { HowItWorks, WELCOME_TITLE } from "../components/home/HowItWorks";
 import { OrgCards } from "../components/layout/OrgCards";
 import { SEO } from "../components/ui/Seo";
 
@@ -8,7 +8,7 @@ export const About = () => {
       <SEO title="About" description="How The Open Dissent works" />
 
       <h1 className="my-2 text-center text-xl font-bold tracking-tight text-stone-900">
-        Welcome to The Open Dissent!
+        {WELCOME_TITLE}
       </h1>
 
       {/* same card chrome as the feed's info cards, minus the avatar */}
