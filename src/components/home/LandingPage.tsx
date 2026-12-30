@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import logoUrl from "../../assets/Flat-Logo.svg";
-import { useModal } from "../../context/ModalContext";
+import { useNavigate } from "react-router-dom";
 
 interface LandingPageProps {
   onContinue: (dontShowAgain: boolean) => void;
@@ -33,7 +33,7 @@ export const LandingPage = ({ onContinue }: LandingPageProps) => {
     };
   }, []);
 
-  const { openModal } = useModal();
+  const navigate = useNavigate();
 
   const handleExit = () => {
     setIsExiting(true);
@@ -44,7 +44,7 @@ export const LandingPage = ({ onContinue }: LandingPageProps) => {
     setIsExiting(true);
     setTimeout(() => {
       onContinue(false);
-      openModal("listen");
+      navigate("/about");
     }, 500);
   };
 
