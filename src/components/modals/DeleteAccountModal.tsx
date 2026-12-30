@@ -50,7 +50,7 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
         <h2 className="text-xl font-semibold text-stone-900">
           Delete your account?
         </h2>
-        <p className="mt-1 text-sm text-stone-600">This can't be undone.</p>
+        <p className="mt-1 text-sm text-stone-500">This can't be undone.</p>
       </div>
 
       <fieldset disabled={isDeleting}>
@@ -91,7 +91,7 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           disabled={isDeleting}
-          className="w-full rounded-control border border-stone-300 px-4 py-2.5 text-base text-stone-900 outline-none transition-colors focus:border-logo-red focus:ring-1 focus:ring-logo-red/20 disabled:text-stone-500"
+          className="w-full rounded-control border border-stone-200 px-4 py-2.5 text-base text-stone-900 outline-none transition-colors focus:border-logo-blue focus:ring-1 focus:ring-logo-blue/10 disabled:text-stone-500"
         />
       </div>
 
@@ -105,7 +105,7 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
         <button
           onClick={handleDelete}
           disabled={!isConfirmed || isDeleting}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-logo-red px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-logo-red px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-logo-red"
         >
           {isDeleting ? (
             <>
