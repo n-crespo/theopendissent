@@ -7,7 +7,6 @@ type ModalType =
   | "deleteAccount"
   | "deleteConfirm"
   | "listen"
-  | "followUs"
   | "info"
   | null;
 
