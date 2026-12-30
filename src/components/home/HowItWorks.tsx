@@ -1,5 +1,7 @@
 import { LINKS } from "../../lib/links";
 
+export const WELCOME_TITLE = "Welcome to The Open Dissent!";
+
 /**
  * The welcome letter from the team, shown in the welcome modal and on About.
  * Written like a letter rather than a post, so it has no avatar.
