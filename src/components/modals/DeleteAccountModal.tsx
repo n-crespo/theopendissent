@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { deleteUserAccount } from "../../lib/firebase";
 import { useAuth } from "../../context/AuthContext";
 import { LoadingDots } from "../ui/LoadingDots";
@@ -46,80 +45,75 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
   };
 
   return (
-    <div className="flex flex-col">
-      <h2 className="text-xl font-semibold mb-6 text-stone-900 text-center">
-        Delete Account
-      </h2>
-      <p className="text-sm text-stone-500 text-center mb-6 leading-relaxed">
-        This action is permanent and cannot be undone. Your account will be
-        permanently closed.
-      </p>
-
-      <div className="w-full mb-6 text-left">
-        <label className="flex items-start gap-3 cursor-pointer group">
-          <div className="relative flex items-center justify-center mt-0.5">
-            <input
-              type="checkbox"
-              aria-labelledby="delete-content-label"
-              aria-describedby="delete-content-note"
-              checked={deleteContent}
-              onChange={(e) => setDeleteContent(e.target.checked)}
-              disabled={isDeleting}
-              className="peer appearance-none w-5 h-5 border-2 border-stone-300 rounded-md focus:ring-2 focus:ring-logo-red/20 focus:border-logo-red checked:bg-logo-red checked:border-logo-red transition-all cursor-pointer disabled:opacity-50"
-            />
-            <i className="bi bi-check text-white absolute pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity text-lg leading-none" />
-          </div>
-          <div className="flex flex-col">
-            <span
-              id="delete-content-label"
-              className="text-sm font-semibold text-logo-red group-hover:text-logo-red transition-colors"
-            >
-              Delete all my posts and replies
-            </span>
-            <span
-              id="delete-content-note"
-              aria-live="polite"
-              className="text-sm text-stone-500 mt-1 leading-relaxed"
-            >
-              {deleteContent
-                ? "They'll be permanently deleted."
-                : 'They\'ll stay up as "Anonymous User".'}
-            </span>
-          </div>
-        </label>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 className="text-xl font-semibold text-stone-900">
+          Delete your account?
+        </h2>
+        <p className="mt-1 text-sm text-stone-600">This can't be undone.</p>
       </div>
 
-      <div className="w-full text-left mb-6">
-        <label className="block mb-2 text-sm text-stone-500 text-center leading-relaxed">
-          To confirm, type "{CONFIRMATION_PHRASE}" below:
+      <fieldset disabled={isDeleting}>
+        <legend className="mb-1 text-sm font-semibold text-stone-900">
+          Your posts and replies
+        </legend>
+        {[
+          { value: true, label: "Delete them all" },
+          { value: false, label: 'Keep them up as "Anonymous User"' },
+        ].map(({ value, label }) => (
+          <label
+            key={label}
+            className="flex cursor-pointer items-center gap-3 py-2 text-sm text-stone-700"
+          >
+            <input
+              type="radio"
+              name="delete-content"
+              checked={deleteContent === value}
+              onChange={() => setDeleteContent(value)}
+              className="h-4 w-4 shrink-0 cursor-pointer accent-logo-red"
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+
+      <div>
+        <label
+          htmlFor="delete-confirmation"
+          className="mb-2 block text-sm font-semibold text-stone-900"
+        >
+          Type "{CONFIRMATION_PHRASE}" to confirm
         </label>
         <input
+          id="delete-confirmation"
           type="text"
+          autoComplete="off"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           disabled={isDeleting}
-          placeholder={CONFIRMATION_PHRASE}
-          className="w-full px-4 py-3 rounded-control border border-stone-200 focus:border-logo-red focus:ring-1 focus:ring-logo-red/20 outline-none transition-all text-sm text-stone-900"
+          className="w-full rounded-control border border-stone-300 px-4 py-2.5 text-base text-stone-900 outline-none transition-colors focus:border-logo-red focus:ring-1 focus:ring-logo-red/20 disabled:text-stone-500"
         />
       </div>
 
       {error && (
-        <div className="w-full bg-red-50 text-logo-red text-sm p-3 rounded-control mb-6 flex items-center gap-2">
-          <i className="bi bi-exclamation-circle-fill"></i>
-          <span className="leading-tight">{error}</span>
-        </div>
+        <p role="alert" className="text-sm leading-relaxed text-danger">
+          {error}
+        </p>
       )}
 
-      <div className="w-full flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
         <button
           onClick={handleDelete}
           disabled={!isConfirmed || isDeleting}
-          className="inline-flex w-full items-center justify-center rounded-full bg-logo-red px-4 py-2.5 text-sm font-semibold text-white cursor-pointer transition-colors hover:bg-danger disabled:opacity-50 disabled:hover:bg-logo-red disabled:cursor-not-allowed"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-logo-red px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-danger disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500"
         >
           {isDeleting ? (
-            <LoadingDots className="text-white" />
+            <>
+              <LoadingDots />
+              Deleting...
+            </>
           ) : (
-            "Delete permanently"
+            "Delete account"
           )}
         </button>
 
@@ -128,7 +122,7 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
           disabled={isDeleting}
           className="w-full rounded-full px-4 py-2 text-sm font-semibold text-stone-600 transition-colors hover:bg-stone-100 disabled:opacity-50 disabled:hover:bg-transparent"
         >
-          Nevermind, keep it
+          Cancel
         </button>
       </div>
     </div>
