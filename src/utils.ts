@@ -76,7 +76,6 @@ const ANONYMOUS_NAME = "Anonymous User";
 /** Keep in sync with the `authorDisplay` limit in database.rules.json. */
 const MAX_AUTHOR_NAME_LENGTH = 100;
 
-/** Author name that is always safe to render, whatever the stored value is. */
 export const getAuthorName = (authorDisplay: unknown): string =>
   typeof authorDisplay === "string" && authorDisplay
     ? authorDisplay.slice(0, MAX_AUTHOR_NAME_LENGTH)
