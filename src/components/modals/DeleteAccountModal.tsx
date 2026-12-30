@@ -55,7 +55,7 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
         permanently closed.
       </p>
 
-      <div className="w-full bg-stone-50 border border-stone-200 rounded-card p-[clamp(1rem,3vw,1.25rem)] mb-6 text-left">
+      <div className="w-full mb-6 text-left">
         <label className="flex items-start gap-3 cursor-pointer group">
           <div className="relative flex items-center justify-center mt-0.5">
             <input
