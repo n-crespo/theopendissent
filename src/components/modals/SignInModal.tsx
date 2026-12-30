@@ -35,7 +35,7 @@ export const SignInModal = () => {
 
   return (
     <div className="flex flex-col">
-      <h2 className="text-xl font-semibold mb-6 text-stone-900 text-center">Sign In</h2>
+      <h2 className="text-xl font-semibold mb-6 text-stone-900 text-center">Sign in</h2>
 
       <div className="mb-8 space-y-4 px-2">
         <p className="text-center text-stone-700 leading-relaxed">
@@ -65,13 +65,13 @@ export const SignInModal = () => {
           ) : (
             <>
               {/* <i className="bi bi-google text-base"></i> */}
-              <span>Sign In</span>
+              <span>Sign in</span>
             </>
           )}
         </button>
 
         <button
-          className="w-full rounded-full px-4 py-2 text-sm font-semibold text-stone-500 transition-colors hover:bg-stone-100"
+          className="w-full rounded-full px-4 py-2 text-sm font-semibold text-stone-600 transition-colors hover:bg-stone-100"
           onClick={closeModal}
           disabled={isSigningIn}
         >

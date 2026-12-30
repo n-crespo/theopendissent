@@ -3,12 +3,9 @@
 ## Usage
 
 ```sh
-pnpm test # starts emulators/backend, runs tests and exits
-pnpm test:all # assumes backend is running locally (pnpm emulate/dev/functions:watch), runs tests and exists
-
-pnpm test:rules # tests database rules
-pnpm test:deletion # tests database deletions
-pnpm test:integration # integration testing
+pnpm test
+pnpm test:no-emulators # assumes backend is running locally (pnpm emulate/dev/functions:watch)
+pnpm vitest run tests/share-post.test.ts # run one test file, also assumes backend is running
 ```
 
 ## Database Security Rules Tests
@@ -92,6 +89,21 @@ pnpm test:integration # integration testing
     - ALLOWS
       - with profile receipt + ownership receipt + required fields (parentPostId, rootPostId)
 
+  - server timestamps (post/reply/subreply)
+    - DENIES
+      - creating with a client-chosen timestamp (3)
+      - recreating a deleted id with its old timestamp (3)
+    - ALLOWS
+      - recreating a deleted id with the server timestamp (3)
+
+  - ownership (post/reply/subreply)
+    - DENIES
+      - claiming existing content that has no lookup (3)
+      - removing the lookup while the content exists (3)
+      - any write when the lookup points to other content (6)
+    - ALLOWS
+      - removing the lookup once the content is gone (3)
+
 - DELETES
   - ALLOWS
     - deleting post (that doesnt have userId field) with both receipts sent
@@ -112,3 +124,6 @@ pnpm test:integration # integration testing
     - owner edit of postContent and/or editedAt after the edit window (3)
     - removing postContent from existing content (3)
     - edit of content with no numeric timestamp (3)
+    - removing, replacing or adding a timestamp (3)
+    - removing editedAt (3)
+    - removing replyCount (post/reply) (2)

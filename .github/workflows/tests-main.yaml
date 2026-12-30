@@ -1,0 +1,41 @@
+name: Tests on main
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # deploy-backend.yml already runs the tests on pushes that deploy, so skip those here.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      deploys: ${{ steps.diff.outputs.deploys }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        # Keep these paths in sync with the filter in deploy-backend.yml.
+        # Only exit code 1 means "changed"; if the diff fails, the tests run.
+        run: |
+          code=0
+          git diff --quiet "$BEFORE" "$GITHUB_SHA" -- \
+            functions/ \
+            database.rules.json \
+            firebase.json \
+            .firebaserc \
+            .github/workflows/deploy-backend.yml || code=$?
+          if [ "$code" -eq 1 ]; then
+            echo "deploys=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  tests:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.deploys != 'true' }}
+    uses: ./.github/workflows/tests.yaml
