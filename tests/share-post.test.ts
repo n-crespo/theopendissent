@@ -58,12 +58,32 @@ const renderShare = async (query: Record<string, unknown>) => {
 const meta = (html: string, name: string) =>
   html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
 
-/** Runs the page's inline script and returns where it navigates. */
+const unescapeHtml = (text = "") =>
+  text
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#039;", "'")
+    .replaceAll("&amp;", "&");
+
+/** Reads the share URL's params back, the way a browser would. */
+const shareParams = (html: string) => {
+  const url = new URL(unescapeHtml(meta(html, "og:url")));
+  expect(url.origin + url.pathname).toBe(`${SITE}/share`);
+  return Object.fromEntries(url.searchParams);
+};
+
+/** Runs the page's only script against its link and returns where it navigates. */
 const scriptTarget = (html: string) => {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   expect(scripts).toHaveLength(1);
+  const link = html.match(/<a id="([^"]*)" href="([^"]*)"/);
   const window = { location: { href: "" } };
-  new Function("window", scripts[0][1])(window);
+  const document = {
+    getElementById: (id: string) =>
+      id === link?.[1] ? { href: unescapeHtml(link[2]) } : null,
+  };
+  new Function("window", "document", scripts[0][1])(window, document);
   return window.location.href;
 };
 
@@ -172,25 +192,19 @@ describe("sharePost", () => {
     await seed(`subreplies/${encoded}/${encoded}/${encoded}`, content);
 
     const pages = [
-      [{ s: id }, `?s=${encoded}`, `/post/${encoded}`],
-      [
-        { s: id, p: id },
-        `?s=${encoded}&amp;p=${encoded}`,
-        `/post/${encoded}?reply=${encoded}`,
-      ],
-      [
-        { s: id, p: id, r: id },
-        `?s=${encoded}&amp;p=${encoded}&amp;r=${encoded}`,
-        `/post/${encoded}?reply=${encoded}&subreply=${encoded}`,
-      ],
+      [{ s: id }, {}],
+      [{ s: id, p: id }, { reply: id }],
+      [{ s: id, p: id, r: id }, { reply: id, subreply: id }],
     ] as const;
-    for (const [query, share, app] of pages) {
+    for (const [query, appParams] of pages) {
       const html = await renderShare(query);
       expect(html).not.toContain("<b data-probe");
-      expect(meta(html, "og:url")).toBe(
-        `${SITE}/share${share}`.replaceAll("'", "&#039;"),
-      );
-      expect(scriptTarget(html)).toBe(`${SITE}${app}`);
+      expect(shareParams(html)).toEqual(query);
+
+      const app = new URL(scriptTarget(html));
+      expect(app.origin).toBe(SITE);
+      expect(decodeURIComponent(app.pathname)).toBe(`/post/${id}`);
+      expect(Object.fromEntries(app.searchParams)).toEqual(appParams);
     }
   });
 
