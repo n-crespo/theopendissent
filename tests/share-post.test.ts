@@ -236,7 +236,11 @@ describe("sharePost", () => {
     const hash = createHash("sha256").update(script).digest("base64");
 
     expect(csp?.split("; ")).toEqual(
-      expect.arrayContaining(["default-src 'none'", `script-src 'sha256-${hash}'`]),
+      expect.arrayContaining([
+        "default-src 'none'",
+        `script-src 'sha256-${hash}'`,
+        `img-src 'self' ${SITE}`,
+      ]),
     );
   });
 });

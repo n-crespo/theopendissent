@@ -40,7 +40,8 @@ const SHARE_REDIRECT_HASH = createHash("sha256").update(SHARE_REDIRECT_SCRIPT).d
 const SHARE_CSP = [
   "default-src 'none'",
   `script-src 'sha256-${SHARE_REDIRECT_HASH}'`,
-  `img-src ${DOMAIN}`,
+  // the icon is requested from DOMAIN, which redirects to the www host serving this page
+  `img-src 'self' ${DOMAIN}`,
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",
