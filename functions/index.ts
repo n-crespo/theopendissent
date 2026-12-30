@@ -313,14 +313,17 @@ export const sharePost = onRequest(async (req, res) => {
 
     if (!data) return res.redirect(DOMAIN);
 
-    const content = String(data.postContent || "View this discussion on The Open Dissent.");
+    // split by character, so an emoji is never cut in half
+    const content = Array.from(
+      String(data.postContent || "View this discussion on The Open Dissent."),
+    );
 
     // prepare author ID
     const authorDisplay = data.authorDisplay || "Anonymous User";
 
     const maxLength = 300;
     const contentPreview =
-      content.length > maxLength ? `${content.slice(0, maxLength)}...` : content;
+      content.slice(0, maxLength).join("") + (content.length > maxLength ? "..." : "");
 
     const pageTitle = escapeHtml(`@${authorDisplay} on TheOpenDissent.com`);
     // escape after cutting, so an entity is never cut in half

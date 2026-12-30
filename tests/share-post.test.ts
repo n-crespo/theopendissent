@@ -147,6 +147,14 @@ describe("sharePost", () => {
     expect(meta(html, "og:description")).toBe(`“${"&amp;".repeat(300)}...”`);
   });
 
+  it("does not cut an emoji in half", async () => {
+    const start = "a".repeat(299) + "😀";
+    await seed("posts/emoji", { postContent: `${start}more` });
+    const html = await renderShare({ s: "emoji" });
+
+    expect(meta(html, "og:description")).toBe(`“${start}...”`);
+  });
+
   it("handles stored values that are not strings", async () => {
     await seed("posts/odd", { postContent: 42, authorDisplay: { a: MARKUP } });
     const html = await renderShare({ s: "odd" });
