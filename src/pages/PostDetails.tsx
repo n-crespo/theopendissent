@@ -93,9 +93,16 @@ export const PostDetails = () => {
 
   useEffect(() => {
     if (!postId) return;
+    let hasLoaded = false;
     const unsubscribe = subscribeToPost(postId, (post) => {
-      if (post) setLivePost(post);
-      else navigate("/", { replace: true });
+      if (post) {
+        hasLoaded = true;
+        setLivePost(post);
+      } else {
+        // deleting a post from its own page already shows a message
+        if (!hasLoaded) toast.info("That post is no longer available.");
+        navigate("/", { replace: true });
+      }
       setIsLoadingPost(false);
     });
     return () => unsubscribe();
