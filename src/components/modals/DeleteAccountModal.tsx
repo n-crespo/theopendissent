@@ -46,7 +46,7 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
+      <div className="text-center">
         <h2 className="text-xl font-semibold text-stone-900">
           Delete your account?
         </h2>
