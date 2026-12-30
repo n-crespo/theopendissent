@@ -199,23 +199,39 @@ const uclaOnlyAuth = (event: AuthBlockingEvent): void => {
   // console.log(`auth permitted for: ${email}`);
 };
 
+// keep in sync with the authorDisplay limit in database.rules.json and src/utils.ts
+const MAX_DISPLAY_NAME_LENGTH = 100;
+
+const shortenDisplayName = (name: string): string =>
+  name.length <= MAX_DISPLAY_NAME_LENGTH
+    ? name
+    : name
+        .slice(0, MAX_DISPLAY_NAME_LENGTH)
+        // the cut can leave half of an emoji behind
+        .replace(/[\uD800-\uDBFF]$/, "")
+        .trimEnd();
+
 export const beforecreated = beforeUserCreated(async (event) => {
   uclaOnlyAuth(event);
   const user = event.data;
+  const displayName = user?.displayName && shortenDisplayName(user.displayName);
 
   const newUserProfile = {
     email: user?.email,
-    displayName: user?.displayName,
+    displayName,
     createdAt: Date.now(),
   };
   await getDatabase().ref(`users/${user?.uid}`).set(newUserProfile);
 
-  return {}; // success
+  // the app posts under the Auth name, not the stored profile's
+  return displayName ? { displayName } : {};
 });
 
 export const beforesignedin = beforeUserSignedIn((event) => {
   uclaOnlyAuth(event);
-  return {}; // success
+  // covers accounts created before names were shortened
+  const name = event.data?.displayName;
+  return name ? { displayName: shortenDisplayName(name) } : {};
 });
 
 /**
