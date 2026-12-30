@@ -60,6 +60,8 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
           <div className="relative flex items-center justify-center mt-0.5">
             <input
               type="checkbox"
+              aria-labelledby="delete-content-label"
+              aria-describedby="delete-content-note"
               checked={deleteContent}
               onChange={(e) => setDeleteContent(e.target.checked)}
               disabled={isDeleting}
@@ -68,12 +70,20 @@ export const DeleteAccountModal = ({ onClose, onBusyChange }: Props) => {
             <i className="bi bi-check text-white absolute pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity text-lg leading-none" />
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-logo-red group-hover:text-logo-red transition-colors">
+            <span
+              id="delete-content-label"
+              className="text-sm font-semibold text-logo-red group-hover:text-logo-red transition-colors"
+            >
               Delete all my posts and replies
             </span>
-            <span className="text-sm text-stone-500 mt-1 leading-relaxed">
-              If unticked, your posts and replies are anonymized, not deleted:
-              they stay up with your name replaced by "Anonymous User".
+            <span
+              id="delete-content-note"
+              aria-live="polite"
+              className="text-sm text-stone-500 mt-1 leading-relaxed"
+            >
+              {deleteContent
+                ? "They'll be permanently deleted."
+                : 'They\'ll stay up as "Anonymous User".'}
             </span>
           </div>
         </label>
