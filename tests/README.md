@@ -6,10 +6,7 @@
 pnpm test # starts emulators/backend, runs tests and exits
 pnpm test:all # assumes backend is running locally (pnpm emulate/dev/functions:watch), runs tests and exists
 
-pnpm test:rules # tests database rules
-pnpm test:deletion # tests database deletions
-pnpm test:share # tests the share page
-pnpm test:integration # integration testing
+pnpm vitest run tests/share-post.test.ts # runs one file, also needs the backend running
 ```
 
 ## Database Security Rules Tests
