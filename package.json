@@ -20,7 +20,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:no-emulators": "vitest run --no-file-parallelism tests/",
+    "test:no-emulators": "vitest run tests/",
     "test": "firebase emulators:exec --only database,auth --project=the-open-dissent-prod \"pnpm test:no-emulators\"",
     "functions:watch": "npm run --prefix functions build:watch",
     "emulate:new": "firebase emulators:start --project=the-open-dissent-prod --export-on-exit=./firebase-data",
