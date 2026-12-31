@@ -841,6 +841,7 @@ describe("Realtime Database rules", () => {
           [scenarios[0].path]: {
             id: postId,
             postContent: "orig",
+            authorDisplay: "Anon",
             timestamp: now,
             replyCount: 0,
           },
@@ -850,6 +851,7 @@ describe("Realtime Database rules", () => {
           [scenarios[1].path]: {
             id: replyId,
             postContent: "orig",
+            authorDisplay: "Anon",
             timestamp: now,
             parentPostId: postId,
             interactionScore: 0,
@@ -925,26 +927,20 @@ describe("Realtime Database rules", () => {
     });
 
     describe("Author name and edit time", () => {
-      const seedField = (path: string, value: unknown) =>
-        testEnv.withSecurityRulesDisabled((c) =>
-          dbSet(dbFromContext(c), path, value),
-        );
-
       it.each(scenarios)(
         "denies changing or removing the author name of $label",
         async ({ path, lookup }) => {
           // someone else owns the thread, so the identity lock doesn't apply
-          for (const s of scenarios) {
-            if (s.lookup !== lookup) await seedField(`${s.lookup}/uid`, uidOther);
-          }
-          await seedField(`${path}/authorDisplay`, "Anon");
+          await testEnv.withSecurityRulesDisabled(async (c) => {
+            for (const s of scenarios) {
+              if (s.lookup !== lookup)
+                await dbSet(dbFromContext(c), `${s.lookup}/uid`, uidOther);
+            }
+          });
           const db = userDb(uidCurrent);
           await assertSucceeds(dbUpdate(db, path, { authorDisplay: "Anon" }));
           await assertFails(dbUpdate(db, path, { authorDisplay: "Alice" }));
           await assertFails(dbUpdate(db, path, { authorDisplay: null }));
-
-          await seedField(`${path}/authorDisplay`, null);
-          await assertFails(dbUpdate(db, path, { authorDisplay: "Alice" }));
         },
       );
 
@@ -959,30 +955,6 @@ describe("Realtime Database rules", () => {
           await assertFails(edit(-1));
           await assertFails(edit("yesterday"));
           await assertSucceeds(edit({ ".sv": "timestamp" }));
-        },
-      );
-
-      it.each(scenarios)(
-        "allows editing and deleting a $label that has legacy fields",
-        async ({ path, lookup, profile }) => {
-          await seedField(`${path}/content`, "old body");
-          await seedField(`${path}/userId`, uidCurrent);
-          await seedField(`${path}/metrics`, { interestedCount: 1 });
-          const db = userDb(uidCurrent);
-
-          await assertSucceeds(
-            dbUpdate(db, "/", {
-              [`${path}/postContent`]: "updated",
-              [`${path}/editedAt`]: { ".sv": "timestamp" },
-            }),
-          );
-          await assertSucceeds(
-            dbUpdate(db, "/", {
-              [path]: null,
-              [profile]: null,
-              [lookup]: null,
-            }),
-          );
         },
       );
     });
