@@ -4,7 +4,6 @@ import { deletePost, updatePost, EditWindowClosedError } from "../lib/firebase";
 import { useAuth } from "../context/AuthContext";
 import { useModal } from "../context/ModalContext";
 import { toast } from "../lib/toast";
-import { unpinPost } from "./usePosts";
 import {
   EDIT_WINDOW_MS,
   getEditWindowRemainingMs,
@@ -92,7 +91,6 @@ export const usePostActions = (post: Post) => {
     const noun = post.parentPostId ? "Reply" : "Post";
     try {
       await deletePost(post, uid);
-      unpinPost(post.id);
       toast.success(`${noun} deleted`);
     } catch (error) {
       console.error("failed to delete:", error);

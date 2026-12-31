@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { clearPinnedPosts } from "../../hooks/usePosts";
 import { useFeedSort } from "../../context/FeedSortContext";
 import { getPostById } from "../../lib/firebase";
 import { toast } from "../../lib/toast";
@@ -34,11 +33,6 @@ export const FeedContainer = () => {
       return () => clearTimeout(timer);
     }
   }, [activeTarget, setActiveTarget]);
-
-  // clear pinned posts when the feed unmounts (navigating away from home)
-  useEffect(() => {
-    return () => clearPinnedPosts();
-  }, []);
 
   // reset scroll position when the user changes the sort order
   useEffect(() => {
