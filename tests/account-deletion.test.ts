@@ -1,27 +1,17 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
-import {
-  RulesTestEnvironment,
-  initializeTestEnvironment,
-} from "@firebase/rules-unit-testing";
-import { wipeUserData } from "../functions/index.js";
+import { RulesTestEnvironment } from "@firebase/rules-unit-testing";
+import { createTestEnv, dbFromContext, useAdminEmulator } from "./helpers.ts";
 
-const PROJECT_ID = "the-open-dissent-prod";
-const DB_NAME = "the-open-dissent-prod-default-rtdb";
+const PROJECT_ID = "demo-account-deletion-test";
+
+useAdminEmulator(PROJECT_ID);
+const { wipeUserData } = await import("../functions/index.js");
 
 let testEnv: RulesTestEnvironment;
 
 describe("Account Deletion Logic (wipeUserData)", () => {
   beforeAll(async () => {
-    const rules = readFileSync(
-      resolve(process.cwd(), "database.rules.json"),
-      "utf8",
-    );
-    testEnv = await initializeTestEnvironment({
-      projectId: PROJECT_ID,
-      database: { host: "127.0.0.1", port: 9000, rules },
-    });
+    testEnv = await createTestEnv(PROJECT_ID);
   });
 
   afterAll(async () => {
@@ -40,7 +30,7 @@ describe("Account Deletion Logic (wipeUserData)", () => {
 
     // 1. Seed the database with Admin privileges (rules disabled)
     await testEnv.withSecurityRulesDisabled(async (context) => {
-      const db = context.database(`http://127.0.0.1:9000?ns=${DB_NAME}`);
+      const db = dbFromContext(context);
 
       const seedData = {
         // User's root profile
@@ -63,15 +53,13 @@ describe("Account Deletion Logic (wipeUserData)", () => {
     // 2. Call the wipeUserData function (using an admin context mock)
     await testEnv.withSecurityRulesDisabled(async (context) => {
       // Cast the test context database to any to bypass strict admin types
-      const mockAdminDb = context.database(
-        `http://127.0.0.1:9000?ns=${DB_NAME}`,
-      ) as any;
+      const mockAdminDb = dbFromContext(context) as any;
       await wipeUserData(uid, mockAdminDb);
     });
 
     // 3. Verify the data is completely gone
     await testEnv.withSecurityRulesDisabled(async (context) => {
-      const db = context.database(`http://127.0.0.1:9000?ns=${DB_NAME}`);
+      const db = dbFromContext(context);
 
       const userSnap = await db.ref(`users/${uid}`).once("value");
       expect(userSnap.exists()).toBe(false);
@@ -94,9 +82,7 @@ describe("Account Deletion Logic (wipeUserData)", () => {
   it("does nothing if the user does not exist", async () => {
     // Should safely execute without errors
     await testEnv.withSecurityRulesDisabled(async (context) => {
-      const mockAdminDb = context.database(
-        `http://127.0.0.1:9000?ns=${DB_NAME}`,
-      ) as any;
+      const mockAdminDb = dbFromContext(context) as any;
       await wipeUserData("ghost_user", mockAdminDb);
     });
   });
@@ -105,9 +91,7 @@ describe("Account Deletion Logic (wipeUserData)", () => {
   const anonymize = async (uid: string, seedData: Record<string, unknown>) => {
     let result: any;
     await testEnv.withSecurityRulesDisabled(async (context) => {
-      const db = context.database(
-        `http://127.0.0.1:9000?ns=${DB_NAME}`,
-      ) as any;
+      const db = dbFromContext(context) as any;
       await db.ref("/").update(seedData);
       await wipeUserData(uid, db, false);
       result = (await db.ref("/").once("value")).val();

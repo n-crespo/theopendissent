@@ -1,21 +1,12 @@
 import { createHash } from "node:crypto";
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { sharePost } from "../functions/index.js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { useAdminEmulator } from "./helpers.ts";
 
-// functions/index.ts reads these on import, so they have to be set first
-const { DB_URL, DB_NAMESPACE } = vi.hoisted(() => {
-  const DB_URL = "http://127.0.0.1:9000";
-  // a namespace of its own, so test files clearing the default one can't interfere
-  const DB_NAMESPACE = "share-post-test";
+const DB_URL = "http://127.0.0.1:9000";
+const DB_NAMESPACE = "demo-share-post-test";
 
-  process.env.FIREBASE_DATABASE_EMULATOR_HOST = "127.0.0.1:9000";
-  process.env.FIREBASE_CONFIG = JSON.stringify({
-    projectId: "the-open-dissent-prod",
-    databaseURL: `${DB_URL}?ns=${DB_NAMESPACE}`,
-  });
-
-  return { DB_URL, DB_NAMESPACE };
-});
+useAdminEmulator(DB_NAMESPACE);
+const { sharePost } = await import("../functions/index.js");
 
 const SITE = "https://theopendissent.com";
 

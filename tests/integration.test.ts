@@ -1,12 +1,8 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   RulesTestEnvironment,
-  RulesTestContext,
   assertFails,
   assertSucceeds,
-  initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import {
   buildCreateUpdates,
@@ -15,17 +11,12 @@ import {
   buildShareUrl,
 } from "../src/lib/updateBuilders.ts";
 import { EDIT_WINDOW_MS } from "../src/utils.ts";
-
-const PROJECT_ID = "the-open-dissent-prod";
-const DB_NAME = "the-open-dissent-prod-default-rtdb";
+import { createTestEnv, dbFromContext } from "./helpers.ts";
 
 const uid = "user_a";
 const uidOther = "user_b";
 
 let testEnv: RulesTestEnvironment;
-
-const dbFromContext = (context: RulesTestContext) =>
-  context.database(`http://127.0.0.1:9000?ns=${DB_NAME}`);
 
 const userDb = (userId: string) =>
   dbFromContext(testEnv.authenticatedContext(userId));
@@ -47,14 +38,7 @@ const dbGet = (db: ReturnType<typeof userDb>, path: string) =>
 
 describe("Integration tests (updateBuilders + rules)", () => {
   beforeAll(async () => {
-    const rules = readFileSync(
-      resolve(process.cwd(), "database.rules.json"),
-      "utf8",
-    );
-    testEnv = await initializeTestEnvironment({
-      projectId: PROJECT_ID,
-      database: { host: "127.0.0.1", port: 9000, rules },
-    });
+    testEnv = await createTestEnv("demo-integration-test");
   });
 
   afterAll(async () => {
