@@ -304,6 +304,7 @@ describe("Realtime Database rules", () => {
           lookupData: { uid: uidCurrent, type: "post" },
           validData: {
             id: newId,
+            authorDisplay: "A".repeat(100),
             postContent: "test content",
             timestamp: { ".sv": "timestamp" },
             replyCount: 0,
@@ -430,6 +431,21 @@ describe("Realtime Database rules", () => {
                 [lookup]: lookupData,
               }),
             );
+
+            for (const bad of [
+              { authorDisplay: { first: "A" } },
+              { authorDisplay: "A".repeat(101) },
+              { editedAt: Date.now() + 10 * MINUTE },
+              { extra: true },
+            ]) {
+              await assertFails(
+                dbUpdate(db, "/", {
+                  [path]: { ...validData, ...bad },
+                  [profile]: true,
+                  [lookup]: lookupData,
+                }),
+              );
+            }
           },
         );
       });
@@ -824,6 +840,7 @@ describe("Realtime Database rules", () => {
           [scenarios[0].path]: {
             id: postId,
             postContent: "orig",
+            authorDisplay: "Anon",
             timestamp: now,
             replyCount: 0,
           },
@@ -833,6 +850,7 @@ describe("Realtime Database rules", () => {
           [scenarios[1].path]: {
             id: replyId,
             postContent: "orig",
+            authorDisplay: "Anon",
             timestamp: now,
             parentPostId: postId,
             interactionScore: 0,
@@ -868,7 +886,7 @@ describe("Realtime Database rules", () => {
           await assertSucceeds(
             dbUpdate(db, path, {
               postContent: "updated content",
-              editedAt: Date.now(),
+              editedAt: { ".sv": "timestamp" },
             }),
           );
         },
@@ -907,6 +925,38 @@ describe("Realtime Database rules", () => {
       );
     });
 
+    describe("Author name and edit time", () => {
+      it.each(scenarios)(
+        "denies changing or removing the author name of $label",
+        async ({ path, lookup }) => {
+          // someone else owns the thread, so the identity lock doesn't apply
+          await testEnv.withSecurityRulesDisabled(async (c) => {
+            for (const s of scenarios) {
+              if (s.lookup !== lookup)
+                await dbSet(dbFromContext(c), `${s.lookup}/uid`, uidOther);
+            }
+          });
+          const db = userDb(uidCurrent);
+          await assertSucceeds(dbUpdate(db, path, { authorDisplay: "Anon" }));
+          await assertFails(dbUpdate(db, path, { authorDisplay: "Alice" }));
+          await assertFails(dbUpdate(db, path, { authorDisplay: null }));
+        },
+      );
+
+      it.each(scenarios)(
+        "denies an out of range edit time on $label",
+        async ({ path }) => {
+          const db = userDb(uidCurrent);
+          const edit = (editedAt: unknown) =>
+            dbUpdate(db, path, { postContent: "updated", editedAt });
+
+          await assertFails(edit(Date.now() + MINUTE));
+          await assertFails(edit(-1));
+          await assertSucceeds(edit({ ".sv": "timestamp" }));
+        },
+      );
+    });
+
     describe("Edit window", () => {
       const ageContent = (path: string, ageMs: number) =>
         testEnv.withSecurityRulesDisabled((c) =>
@@ -920,7 +970,7 @@ describe("Realtime Database rules", () => {
           await assertSucceeds(
             dbUpdate(userDb(uidCurrent), path, {
               postContent: "late but ok",
-              editedAt: Date.now(),
+              editedAt: { ".sv": "timestamp" },
             }),
           );
         },
@@ -936,12 +986,14 @@ describe("Realtime Database rules", () => {
           await assertFails(
             dbUpdate(db, path, {
               postContent: "too late",
-              editedAt: Date.now(),
+              editedAt: { ".sv": "timestamp" },
             }),
           );
           // each field on its own
           await assertFails(dbUpdate(db, path, { postContent: "too late" }));
-          await assertFails(dbUpdate(db, path, { editedAt: Date.now() }));
+          await assertFails(
+            dbUpdate(db, path, { editedAt: { ".sv": "timestamp" } }),
+          );
           // removing the content counts as an edit too
           await assertFails(dbSet(db, `${path}/postContent`, null));
         },
@@ -996,7 +1048,10 @@ describe("Realtime Database rules", () => {
         async ({ path }) => {
           const db = userDb(uidCurrent);
           const edit = (postContent: string) =>
-            dbUpdate(db, path, { postContent, editedAt: Date.now() });
+            dbUpdate(db, path, {
+              postContent,
+              editedAt: { ".sv": "timestamp" },
+            });
 
           await assertSucceeds(edit("first edit"));
           await assertFails(dbSet(db, `${path}/editedAt`, null));

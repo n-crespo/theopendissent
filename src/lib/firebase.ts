@@ -103,7 +103,7 @@ import {
   buildDeleteUpdates,
   buildEditUpdates,
 } from "./updateBuilders.ts";
-import { isWithinEditWindow } from "../utils.ts";
+import { isDisplayable, isWithinEditWindow } from "../utils.ts";
 
 /**
  * creates a new post, reply, or sub-reply.
@@ -161,13 +161,13 @@ export class EditWindowClosedError extends Error {
  */
 export const updatePost = async (
   post: Pick<Post, "id" | "parentPostId" | "parentReplyId" | "timestamp">,
-  changes: Partial<Pick<Post, "postContent" | "editedAt">>,
+  postContent: string,
 ) => {
   if (!isWithinEditWindow(post.timestamp)) {
     throw new EditWindowClosedError();
   }
   if (skipPreviewWrite("updatePost")) return;
-  return update(ref(db), buildEditUpdates(post, changes));
+  return update(ref(db), buildEditUpdates(post, postContent));
 };
 
 /**
@@ -240,15 +240,8 @@ export const subscribeToPost = (
   const postRef = ref(db, path);
 
   return onValue(postRef, (snapshot) => {
-    if (snapshot.exists()) {
-      const data = snapshot.val();
-      callback({
-        id: postId,
-        ...data,
-      });
-    } else {
-      callback(null);
-    }
+    const post = snapshot.exists() ? { id: postId, ...snapshot.val() } : null;
+    callback(post && isDisplayable(post) ? post : null);
   });
 };
 
@@ -275,6 +268,7 @@ export const subscribeToReplies = (
         ...val,
         replyCount: val.replyCount || 0,
       }))
+      .filter(isDisplayable)
       .sort(
         (a, b) =>
           getSortableTimestamp(b.timestamp) - getSortableTimestamp(a.timestamp),
@@ -324,6 +318,7 @@ export const subscribeToSubRepliesWithGap = (
         parentPostId,
         parentReplyId,
       }))
+      .filter(isDisplayable)
       .sort(
         (a, b) =>
           getSortableTimestamp(a.timestamp) - getSortableTimestamp(b.timestamp),
@@ -384,8 +379,8 @@ export const subscribeToFeed = (
       .map(([postId, postData]: [string, any]) => ({
         id: postId,
         authorDisplay: postData.authorDisplay,
-        postContent: postData.postContent || postData.content,
-        timestamp: postData.timestamp || 0,
+        postContent: postData.postContent,
+        timestamp: postData.timestamp,
         editedAt: postData.editedAt,
         replyCount: postData.replyCount || 0,
         parentPostId: postData.parentPostId,
@@ -571,7 +566,7 @@ export const getUserActivity = async (
     }
 
     return results
-      .filter((p): p is Post => p !== null)
+      .filter((p): p is Post => p !== null && isDisplayable(p))
       .sort((a, b) => Number(b.timestamp) - Number(a.timestamp));
   } catch (error) {
     console.error(`error fetching ${filter}:`, error);

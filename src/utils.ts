@@ -1,3 +1,5 @@
+import type { Post } from "./types/index.ts";
+
 /**
  * Shuffle an array in place
  */
@@ -68,6 +70,19 @@ export function timeAgo(date: Date, locale: string = "en"): string {
 
   return rtf.format(0 - value, unit);
 }
+
+const isValidDate = (date: unknown) =>
+  !Number.isNaN(new Date(date as number).getTime());
+
+/**
+ * False for a post whose data would crash the page. The database rules refuse
+ * such data, but they only check new writes.
+ */
+export const isDisplayable = (post: Post): boolean =>
+  typeof post.postContent === "string" &&
+  typeof post.authorDisplay === "string" &&
+  isValidDate(post.timestamp) &&
+  (post.editedAt === undefined || isValidDate(post.editedAt));
 
 export const formatCompactNumber = (number: number) => {
   return Intl.NumberFormat("en-US", {

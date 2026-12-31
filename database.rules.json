@@ -79,12 +79,9 @@
       ".read": true,
       "$post_id": {
         ".write": "auth != null && ( (!data.exists() && newData.parent().parent().child('authorLookup').child($post_id).child('uid').val() === auth.uid && newData.parent().parent().child('authorLookup').child($post_id).child('type').val() === 'post' && newData.parent().parent().child('users').child(auth.uid).child('posts').child($post_id).exists()) || (data.exists() && root.child('authorLookup').child($post_id).child('uid').val() === auth.uid && root.child('authorLookup').child($post_id).child('type').val() === 'post' && (!newData.exists() ? !newData.parent().parent().child('authorLookup').child($post_id).exists() && !newData.parent().parent().child('users').child(auth.uid).child('posts').child($post_id).exists() : true)) )",
-        ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['postContent', 'timestamp', 'replyCount'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')) && (!data.hasChild('replyCount') || newData.hasChild('replyCount')))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['postContent', 'authorDisplay']) && (data.exists() || newData.hasChildren(['postContent', 'timestamp', 'replyCount'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')) && (!data.hasChild('replyCount') || newData.hasChild('replyCount')))",
         "id": {
           ".validate": "!newData.exists() || (newData.val() === $post_id && (!data.exists() || data.val() === newData.val()))"
-        },
-        "userId": {
-          ".validate": "!newData.exists()"
         },
         "replyCount": {
           ".validate": "!data.exists() ? newData.val() == 0 : newData.val() == data.val()"
@@ -96,7 +93,13 @@
           ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
         },
         "editedAt": {
-          ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+        },
+        "authorDisplay": {
+          ".validate": "newData.isString() && newData.val().length <= 100 && (!data.parent().exists() || newData.val() === data.val())"
+        },
+        "$other": {
+          ".validate": false
         }
       }
     },
@@ -108,12 +111,9 @@
         ".read": true,
         "$reply_id": {
           ".write": "auth != null && ( (!data.exists() && newData.parent().parent().parent().child('authorLookup').child($reply_id).child('uid').val() === auth.uid && newData.parent().parent().parent().child('authorLookup').child($reply_id).child('type').val() === 'reply' && newData.parent().parent().parent().child('authorLookup').child($reply_id).child('postId').val() === $post_id && newData.parent().parent().parent().child('users').child(auth.uid).child('replies').child($post_id).child($reply_id).exists()) || (data.exists() && root.child('authorLookup').child($reply_id).child('uid').val() === auth.uid && root.child('authorLookup').child($reply_id).child('type').val() === 'reply' && root.child('authorLookup').child($reply_id).child('postId').val() === $post_id && (!newData.exists() ? !newData.parent().parent().parent().child('authorLookup').child($reply_id).exists() && !newData.parent().parent().parent().child('users').child(auth.uid).child('replies').child($post_id).child($reply_id).exists() : true)) )",
-          ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['postContent', 'timestamp', 'parentPostId', 'interactionScore', 'replyCount', 'authorDisplay'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')) && (!data.hasChild('replyCount') || newData.hasChild('replyCount')))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['postContent', 'authorDisplay']) && (data.exists() || newData.hasChildren(['postContent', 'timestamp', 'parentPostId', 'interactionScore', 'replyCount', 'authorDisplay'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')) && (!data.hasChild('replyCount') || newData.hasChild('replyCount')))",
           "id": {
             ".validate": "!newData.exists() || (newData.val() === $reply_id && (!data.exists() || data.val() === newData.val()))"
-          },
-          "userId": {
-            ".validate": "!newData.exists()"
           },
           "parentPostId": {
             ".validate": "!newData.exists() || newData.val() === $post_id"
@@ -122,7 +122,7 @@
             ".validate": "!data.exists() ? newData.val() == 0 : newData.val() == data.val()"
           },
           "authorDisplay": {
-            ".validate": "newData.isString() && newData.val().length <= 100 && (root.child('authorLookup').child($post_id).child('uid').val() !== auth.uid || newData.val() === root.child('posts').child($post_id).child('authorDisplay').val())"
+            ".validate": "newData.isString() && newData.val().length <= 100 && (!data.parent().exists() || newData.val() === data.val()) && (root.child('authorLookup').child($post_id).child('uid').val() !== auth.uid || newData.val() === root.child('posts').child($post_id).child('authorDisplay').val())"
           },
           "isThreadAuthor": {
             ".validate": "!newData.exists() || (newData.isBoolean() && newData.val() === (root.child('authorLookup').child($post_id).child('uid').val() === auth.uid))"
@@ -137,7 +137,10 @@
             ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
           },
           "editedAt": {
-            ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+            ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+          },
+          "$other": {
+            ".validate": false
           }
         }
       }
@@ -151,12 +154,9 @@
           ".read": true,
           "$subreply_id": {
             ".write": "auth != null && ( (!data.exists() && newData.parent().parent().parent().parent().child('authorLookup').child($subreply_id).child('uid').val() === auth.uid && newData.parent().parent().parent().parent().child('authorLookup').child($subreply_id).child('type').val() === 'subreply' && newData.parent().parent().parent().parent().child('authorLookup').child($subreply_id).child('postId').val() === $post_id && newData.parent().parent().parent().parent().child('authorLookup').child($subreply_id).child('replyId').val() === $reply_id && newData.parent().parent().parent().parent().child('users').child(auth.uid).child('subreplies').child($post_id).child($reply_id).child($subreply_id).exists()) || (data.exists() && root.child('authorLookup').child($subreply_id).child('uid').val() === auth.uid && root.child('authorLookup').child($subreply_id).child('type').val() === 'subreply' && root.child('authorLookup').child($subreply_id).child('postId').val() === $post_id && root.child('authorLookup').child($subreply_id).child('replyId').val() === $reply_id && (!newData.exists() ? !newData.parent().parent().parent().parent().child('authorLookup').child($subreply_id).exists() && !newData.parent().parent().parent().parent().child('users').child(auth.uid).child('subreplies').child($post_id).child($reply_id).child($subreply_id).exists() : true)) )",
-            ".validate": "!newData.exists() || (newData.hasChild('postContent') && (data.exists() || newData.hasChildren(['id', 'postContent', 'timestamp', 'parentPostId', 'parentReplyId', 'authorDisplay'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['postContent', 'authorDisplay']) && (data.exists() || newData.hasChildren(['id', 'postContent', 'timestamp', 'parentPostId', 'parentReplyId', 'authorDisplay'])) && (!data.hasChild('timestamp') || newData.hasChild('timestamp')) && (!data.hasChild('editedAt') || newData.hasChild('editedAt')))",
             "id": {
               ".validate": "!newData.exists() || (newData.val() === $subreply_id && (!data.exists() || data.val() === newData.val()))"
-            },
-            "userId": {
-              ".validate": "!newData.exists()"
             },
             "parentReplyId": {
               ".validate": "!newData.exists() || newData.val() === $reply_id"
@@ -165,7 +165,7 @@
               ".validate": "!newData.exists() || newData.val() === $post_id"
             },
             "authorDisplay": {
-              ".validate": "newData.isString() && newData.val().length <= 100 && (root.child('authorLookup').child($post_id).child('uid').val() !== auth.uid || newData.val() === root.child('posts').child($post_id).child('authorDisplay').val()) && (root.child('authorLookup').child($reply_id).child('uid').val() !== auth.uid || newData.val() === root.child('replies').child($post_id).child($reply_id).child('authorDisplay').val())"
+              ".validate": "newData.isString() && newData.val().length <= 100 && (!data.parent().exists() || newData.val() === data.val()) && (root.child('authorLookup').child($post_id).child('uid').val() !== auth.uid || newData.val() === root.child('posts').child($post_id).child('authorDisplay').val()) && (root.child('authorLookup').child($reply_id).child('uid').val() !== auth.uid || newData.val() === root.child('replies').child($post_id).child($reply_id).child('authorDisplay').val())"
             },
             "isThreadAuthor": {
               ".validate": "!newData.exists() || (newData.isBoolean() && newData.val() === (root.child('authorLookup').child($post_id).child('uid').val() === auth.uid))"
@@ -177,7 +177,10 @@
               ".validate": "data.exists() ? newData.val() === data.val() : (!data.parent().exists() && newData.val() === now)"
             },
             "editedAt": {
-              ".validate": "!newData.exists() || (newData.isNumber() && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= now && (!data.parent().exists() || newData.val() === data.val() || (data.parent().child('timestamp').isNumber() && now <= data.parent().child('timestamp').val() + 900000)))"
+            },
+            "$other": {
+              ".validate": false
             }
           }
         }
