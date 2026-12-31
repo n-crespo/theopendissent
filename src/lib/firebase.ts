@@ -108,7 +108,6 @@ import { isWithinEditWindow } from "../utils.ts";
 /**
  * creates a new post, reply, or sub-reply.
  * pass parentReplyId to write to the subreplies/ tree instead of replies/.
- * throws (via buildCreateUpdates) if parentReplyId is set without parentPostId.
  */
 export const createPost = async ({
   userId,

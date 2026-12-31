@@ -37,7 +37,6 @@ export const PostDetails = () => {
   const {
     setActiveParent,
     setIsComposeOpen,
-    setActiveReplyTo,
     recentlyRepliedToId,
     setRecentlyRepliedToId,
   }: any = useOutletContext();
@@ -225,10 +224,7 @@ export const PostDetails = () => {
                     highlighted={
                       highlightReplyId === reply.id && !highlightSubReplyId
                     }
-                    onReply={() => {
-                      setActiveReplyTo(reply);
-                      setIsComposeOpen(true);
-                    }}
+                    onReply={() => setIsComposeOpen(true, reply)}
                   />
                   <SubReplyThread
                     parentPostId={postId!}
@@ -238,10 +234,7 @@ export const PostDetails = () => {
                     }
                     recentlyRepliedToId={recentlyRepliedToId}
                     setRecentlyRepliedToId={setRecentlyRepliedToId}
-                    onReply={() => {
-                      setActiveReplyTo(reply);
-                      setIsComposeOpen(true);
-                    }}
+                    onReply={() => setIsComposeOpen(true, reply)}
                   />
                 </motion.div>
               ))
