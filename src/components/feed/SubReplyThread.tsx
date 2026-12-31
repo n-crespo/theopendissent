@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Post } from "../../types";
 import { subscribeToSubRepliesWithGap } from "../../lib/firebase";
 import { FeedItem } from "./FeedItem";
-import { isDisplayable } from "../../utils";
 import { useOutletContext, useNavigationType } from "react-router-dom";
 
 const PAGE_SIZE = 3;
@@ -212,27 +211,25 @@ export const SubReplyThread = ({
                       <div
                         key={sr.id}
                         id={`subreply-${sr.id}`}
-                        className="flex flex-col empty:hidden"
+                        className="flex flex-col"
                       >
-                        {isDisplayable(sr) && (
-                          <motion.div
-                            layout
-                            initial={
-                              shouldAnimateInitial ? { opacity: 0 } : false
-                            }
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.2, ease: "easeOut" }}
-                          >
-                            <FeedItem
-                              item={sr}
-                              isReply={true}
-                              // Pass the highlighted state
-                              highlighted={sr.id === targetSubReplyId}
-                              onReply={onReply}
-                            />
-                          </motion.div>
-                        )}
+                        <motion.div
+                          layout
+                          initial={
+                            shouldAnimateInitial ? { opacity: 0 } : false
+                          }
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.2, ease: "easeOut" }}
+                        >
+                          <FeedItem
+                            item={sr}
+                            isReply={true}
+                            // Pass the highlighted state
+                            highlighted={sr.id === targetSubReplyId}
+                            onReply={onReply}
+                          />
+                        </motion.div>
 
                         {isEndOfTop && (
                           <div className="flex justify-center pt-2">
