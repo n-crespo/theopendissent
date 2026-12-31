@@ -1,20 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
-import { beforecreated, beforesignedin } from "../functions/index.js";
+import { describe, expect, it } from "vitest";
+import { useAdminEmulator } from "./helpers.ts";
 
-// functions/index.ts reads these on import, so they have to be set first
-const { DB_URL, DB_NAMESPACE } = vi.hoisted(() => {
-  const DB_URL = "http://127.0.0.1:9000";
-  // a namespace of its own, so test files clearing the default one can't interfere
-  const DB_NAMESPACE = "display-name-test";
+const DB_URL = "http://127.0.0.1:9000";
+const DB_NAMESPACE = "demo-display-name-test";
 
-  process.env.FIREBASE_DATABASE_EMULATOR_HOST = "127.0.0.1:9000";
-  process.env.FIREBASE_CONFIG = JSON.stringify({
-    projectId: "the-open-dissent-prod",
-    databaseURL: `${DB_URL}?ns=${DB_NAMESPACE}`,
-  });
-
-  return { DB_URL, DB_NAMESPACE };
-});
+useAdminEmulator(DB_NAMESPACE);
+const { beforecreated, beforesignedin } = await import("../functions/index.js");
 
 const authEvent = (uid: string, displayName: string) =>
   ({ data: { uid, email: "test@ucla.edu", displayName } }) as any;
