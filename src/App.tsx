@@ -6,11 +6,9 @@ import {
   Outlet,
   Routes,
   Route,
-  useSearchParams,
 } from "react-router-dom";
 import { Header } from "./components/layout/Header";
 import { GlobalModal } from "./components/modals/GlobalModal";
-import { useDeepLinkHandler } from "./hooks/useDeepLinkHandler";
 import { useAuth } from "./context/AuthContext";
 import { useModal } from "./context/ModalContext";
 import { LandingPage } from "./components/home/LandingPage";
@@ -40,7 +38,6 @@ import { IS_PREVIEW_AUTH } from "./lib/previewAuth";
 function Layout() {
   const { user, loading } = useAuth();
   const { pathname } = useLocation();
-  const [searchParams] = useSearchParams();
   const navType = useNavigationType();
   const isDiscussion = pathname.startsWith("/post/");
 
@@ -74,8 +71,6 @@ function Layout() {
     [user, openModal],
   );
 
-  useDeepLinkHandler();
-
   useEffect(() => {
     if (user && !loading) {
       const justLoggedIn = sessionStorage.getItem("justLoggedIn") === "true";
@@ -94,26 +89,17 @@ function Layout() {
     const isDev = import.meta.env.DEV;
 
     if (!loading) {
-      // check if this is a share link
-      const isShareLink = searchParams.has("s");
-      const isCorrectPath = pathname === "/" || pathname === "/share";
-
-      // only show landing if we aren't following a specific share link
+      const isHome = pathname === "/";
       const shouldShowInProd =
-        !user &&
-        !skipPermanent &&
-        !skipSession &&
-        isCorrectPath &&
-        !isShareLink;
-      const shouldShowInDev =
-        isDev && !skipSession && isCorrectPath && !isShareLink;
+        !user && !skipPermanent && !skipSession && isHome;
+      const shouldShowInDev = isDev && !skipSession && isHome;
 
       if (shouldShowInDev || shouldShowInProd) {
         setShowLanding(true);
       }
       setIsInitialCheck(false);
     }
-  }, [user, loading, pathname, searchParams]);
+  }, [user, loading, pathname]);
 
   useEffect(() => {
     if (navType !== "POP")
@@ -201,7 +187,6 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
-            <Route path="share" element={<Home />} />
             <Route path="you" element={<You />} />
             <Route path="profile" element={<Profile />} />
             <Route path="about" element={<About />} />

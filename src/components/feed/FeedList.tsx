@@ -15,7 +15,6 @@ import {
 
 interface FeedListProps {
   posts: Post[];
-  highlightedPost?: Post | null;
   loading: boolean;
   hasMore: boolean;
   onLoadMore: () => void;
@@ -24,7 +23,6 @@ interface FeedListProps {
 
 export const FeedList = ({
   posts,
-  highlightedPost,
   loading,
   hasMore,
   onLoadMore,
@@ -84,23 +82,6 @@ export const FeedList = ({
                 <FeedItemSkeleton key={i} />
               ))}
             </div>
-          )}
-
-          {!showSkeletons && highlightedPost && (
-            <motion.div
-              key={`highlight-${highlightedPost.id}`}
-              initial={skipAnimationRef.current ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.28, ease: "easeOut" }}
-              className="w-full"
-            >
-              <FeedItem
-                item={highlightedPost}
-                highlighted={true}
-                isReply={!!highlightedPost.parentPostId}
-              />
-            </motion.div>
           )}
 
           {!showSkeletons &&

@@ -25,7 +25,7 @@ export const useNavItems = (): NavItem[] => {
       to: "/",
       label: "Feed",
       icon: "bi-house-door",
-      isActive: pathname === "/" || isOn("/share", "/post"),
+      isActive: pathname === "/" || isOn("/post"),
     },
     ...(user
       ? [
