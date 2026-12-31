@@ -441,54 +441,6 @@ export const signOutUser = async () => {
 };
 
 /**
- * fetches data required for deep-linking based on post, parent, and root ids.
- */
-export const getDeepLinkData = async (
-  sharedId: string,
-  parentId?: string | null,
-  rootId?: string | null,
-) => {
-  // fetch the target item (could be post, reply, or sub-reply)
-  const targetPost = await getPostById(
-    sharedId,
-    parentId || undefined,
-    rootId || undefined,
-  );
-  if (!targetPost) return null;
-
-  // it's a sub-reply (r and p exist)
-  if (rootId && parentId) {
-    const root = await getPostById(rootId);
-    if (root) {
-      return {
-        displayPost: root,
-        highlightReplyId: parentId,
-        highlightSubReplyId: sharedId,
-      };
-    }
-  }
-
-  // it's a regular reply (p exists)
-  if (parentId) {
-    const parent = await getPostById(parentId);
-    if (parent) {
-      return {
-        displayPost: parent,
-        highlightReplyId: sharedId,
-        highlightSubReplyId: null,
-      };
-    }
-  }
-
-  // a top-level post
-  return {
-    displayPost: targetPost,
-    highlightReplyId: null,
-    highlightSubReplyId: null,
-  };
-};
-
-/**
  * fetches user activity and performs lazy cleanup on dangling receipts in users tree.
  */
 export const getUserActivity = async (
