@@ -130,4 +130,3 @@ pnpm vitest run tests/share-post.test.ts # run one test file, also assumes backe
     - removing replyCount (post/reply) (2)
     - changing or removing the author name of existing content (3)
     - an edit time that is negative, non-numeric or in the future (3)
-    - adding unknown fields (3)

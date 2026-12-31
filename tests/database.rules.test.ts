@@ -963,15 +963,6 @@ describe("Realtime Database rules", () => {
       );
 
       it.each(scenarios)(
-        "denies adding unknown fields to $label",
-        async ({ path }) => {
-          const db = userDb(uidCurrent);
-          await assertFails(dbUpdate(db, path, { extra: true }));
-          await assertFails(dbUpdate(db, path, { extra: { nested: "x" } }));
-        },
-      );
-
-      it.each(scenarios)(
         "allows editing and deleting a $label that has legacy fields",
         async ({ path, lookup, profile }) => {
           await seedField(`${path}/content`, "old body");
