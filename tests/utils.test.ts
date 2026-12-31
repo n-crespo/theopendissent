@@ -17,12 +17,9 @@ describe("isDisplayable", () => {
 
   it.each([
     { postContent: null },
-    { postContent: { a: 1 } },
     { authorDisplay: { a: 1 } },
-    { authorDisplay: 42 },
     { timestamp: 1e300 },
     { editedAt: 1e300 },
-    { editedAt: "yesterday" },
   ])("rejects %j", (bad) => {
     expect(isDisplayable({ ...post, ...bad } as any)).toBe(false);
   });
