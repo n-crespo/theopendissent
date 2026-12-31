@@ -46,9 +46,12 @@ function Layout() {
   const { sortType } = useFeedSort();
   const feedState = usePosts(sortType);
 
-  const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [activeParent, setActiveParent] = useState<Post | null>(null);
-  const [activeReplyTo, setActiveReplyTo] = useState<Post | null>(null);
+  // null when closed; the target is fixed on open so a reply can't lose its parent
+  const [compose, setCompose] = useState<{
+    parentPost: Post | null;
+    parentReply: Post | null;
+  } | null>(null);
 
   const [activeTarget, setActiveTarget] = useState<{
     id: string;
@@ -61,14 +64,20 @@ function Layout() {
   const { openModal } = useModal();
 
   const handleOpenCompose = useCallback(
-    (val: boolean) => {
-      if (val && !user) {
+    (val: boolean, parentReply: Post | null = null) => {
+      if (!val) {
+        setCompose(null);
+        return;
+      }
+      if (!user) {
         openModal("signin");
         return;
       }
-      setIsComposeOpen(val);
+      // on a discussion everything is a reply, so wait for the parent post
+      if (isDiscussion && !activeParent) return;
+      setCompose({ parentPost: activeParent, parentReply });
     },
-    [user, openModal],
+    [user, openModal, isDiscussion, activeParent],
   );
 
   useEffect(() => {
@@ -100,6 +109,11 @@ function Layout() {
       setIsInitialCheck(false);
     }
   }, [user, loading, pathname]);
+
+  // compose lives in Layout, so it would otherwise stay open over the next page
+  useEffect(() => {
+    setCompose(null);
+  }, [pathname]);
 
   useEffect(() => {
     if (navType !== "POP")
@@ -141,7 +155,6 @@ function Layout() {
               context={{
                 setActiveParent,
                 setIsComposeOpen: handleOpenCompose,
-                setActiveReplyTo,
                 activeTarget,
                 setActiveTarget,
                 feedState,
@@ -165,13 +178,10 @@ function Layout() {
       <GlobalModal />
       <Toaster />
       <ComposeModal
-        isOpen={isComposeOpen}
-        onClose={() => {
-          handleOpenCompose(false);
-          setActiveReplyTo(null);
-        }}
-        parentPost={activeParent}
-        parentReply={activeReplyTo}
+        isOpen={!!compose}
+        onClose={() => handleOpenCompose(false)}
+        parentPost={compose?.parentPost}
+        parentReply={compose?.parentReply}
         onSuccess={(newId, parentId) =>
           setActiveTarget({ id: newId, parentId })
         }

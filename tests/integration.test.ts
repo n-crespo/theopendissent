@@ -91,6 +91,18 @@ describe("Integration tests (updateBuilders + rules)", () => {
       expect(snap.child("userId").exists()).toBe(false);
     });
 
+    it("refuses a sub-reply that has lost its parent post", () => {
+      expect(() =>
+        buildCreateUpdates({
+          key: "orphan",
+          userId: uid,
+          content: "orphaned sub-reply",
+          authorDisplay: "Anonymous User",
+          parentReplyId: "some_reply",
+        }),
+      ).toThrow("parentReplyId requires parentPostId");
+    });
+
     // -- Replies ------------------------------------------------------------
 
     describe("Replies", () => {
