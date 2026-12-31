@@ -14,6 +14,16 @@ export default defineConfig(({ mode }) => {
     base: "/",
     // adds support for importing svgs as strings
     assetsInclude: ["**/*.svg"],
+    server: {
+      proxy: {
+        // stands in for the /share rewrite in vercel.json; needs the functions emulator
+        "^/share(\\?|$)": {
+          target: "http://127.0.0.1:5001",
+          rewrite: (path) =>
+            path.replace("/share", "/the-open-dissent-prod/us-central1/sharePost"),
+        },
+      },
+    },
     build: {
       rollupOptions: {
         output: {
