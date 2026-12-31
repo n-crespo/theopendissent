@@ -72,7 +72,7 @@ export function timeAgo(date: Date, locale: string = "en"): string {
 }
 
 const isValidDate = (date: unknown) =>
-  !Number.isNaN(new Date((date ?? 0) as number).getTime());
+  !Number.isNaN(new Date(date as number).getTime());
 
 /**
  * False for a post whose data would crash the page. The database rules refuse
@@ -80,9 +80,9 @@ const isValidDate = (date: unknown) =>
  */
 export const isDisplayable = (post: Post): boolean =>
   typeof post.postContent === "string" &&
-  typeof (post.authorDisplay ?? "") === "string" &&
+  typeof post.authorDisplay === "string" &&
   isValidDate(post.timestamp) &&
-  isValidDate(post.editedAt);
+  (post.editedAt === undefined || isValidDate(post.editedAt));
 
 export const formatCompactNumber = (number: number) => {
   return Intl.NumberFormat("en-US", {

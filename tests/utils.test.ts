@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { isDisplayable } from "../src/utils.ts";
 
-const post = { id: "p", postContent: "hi", timestamp: 1, replyCount: 0 };
+const post = {
+  id: "p",
+  authorDisplay: "A",
+  postContent: "hi",
+  timestamp: 1,
+  replyCount: 0,
+};
 
 describe("isDisplayable", () => {
-  it("accepts normal posts, and old ones with no name or dates", () => {
-    expect(isDisplayable({ ...post, authorDisplay: "A", editedAt: 2 })).toBe(
-      true,
-    );
-    expect(isDisplayable({ id: "p", postContent: "hi" } as any)).toBe(true);
+  it("accepts normal posts", () => {
+    expect(isDisplayable(post)).toBe(true);
+    expect(isDisplayable({ ...post, editedAt: 2 })).toBe(true);
   });
 
   it.each([

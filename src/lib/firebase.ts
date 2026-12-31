@@ -390,8 +390,8 @@ export const subscribeToFeed = (
       .map(([postId, postData]: [string, any]) => ({
         id: postId,
         authorDisplay: postData.authorDisplay,
-        postContent: postData.postContent || postData.content,
-        timestamp: postData.timestamp || 0,
+        postContent: postData.postContent,
+        timestamp: postData.timestamp,
         editedAt: postData.editedAt,
         replyCount: postData.replyCount || 0,
         parentPostId: postData.parentPostId,
