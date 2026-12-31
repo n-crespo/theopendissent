@@ -79,7 +79,7 @@ const isValidDate = (date: unknown) =>
  * such data, but they only check new writes.
  */
 export const isDisplayable = (post: Post): boolean =>
-  typeof (post.postContent ?? "") === "string" &&
+  typeof post.postContent === "string" &&
   typeof (post.authorDisplay ?? "") === "string" &&
   isValidDate(post.timestamp) &&
   isValidDate(post.editedAt);
