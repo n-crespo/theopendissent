@@ -15,7 +15,7 @@ import { defineString } from "firebase-functions/params";
 initializeApp();
 
 const isEmulator = process.env.FUNCTIONS_EMULATOR === "true";
-const DOMAIN = isEmulator ? "http://127.0.0.1:5173" : "https://theopendissent.com";
+const DOMAIN = isEmulator ? "http://localhost:5173" : "https://theopendissent.com";
 const DEFAULT_IMAGE = `${DOMAIN}/favicon.jpg`;
 const LARGE_IMAGE = `${DOMAIN}/og-image.jpg`;
 
